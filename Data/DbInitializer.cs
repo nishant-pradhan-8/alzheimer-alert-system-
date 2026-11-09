@@ -75,6 +75,11 @@ public static class DbInitializer
             await SeedPatientsAsync(db, caregiver.Id, logger);
             await SeedDemoSightingsAsync(db, caregiver.Id, volunteer?.Id, logger);
         }
+
+        if (volunteer is not null)
+        {
+            await SeedVolunteerAlertsAsync(db, caregiver?.Id, volunteer, logger);
+        }
     }
 
     private static async Task SeedPatientsAsync(ApplicationDbContext db, string caregiverId, ILogger logger)
@@ -215,6 +220,74 @@ public static class DbInitializer
 
         await db.SaveChangesAsync();
         logger.LogInformation("Seeded 2 demo sightings on case {CaseId}", openCase.Id);
+    }
+
+    private static async Task SeedVolunteerAlertsAsync(
+        ApplicationDbContext db,
+        string? caregiverId,
+        ApplicationUser volunteer,
+        ILogger logger)
+    {
+        var area = string.IsNullOrWhiteSpace(volunteer.Area)
+            ? AlertAreas.Unspecified
+            : volunteer.Area.Trim();
+
+        if (!string.Equals(area, AlertAreas.Unspecified, StringComparison.OrdinalIgnoreCase) &&
+            !await db.AlertSubscriptions.AnyAsync(s => s.VolunteerId == volunteer.Id))
+        {
+            var now = DateTime.UtcNow;
+            db.AlertSubscriptions.Add(new AlertSubscription
+            {
+                VolunteerId = volunteer.Id,
+                Area = area,
+                Channel = AlertChannels.Email,
+                IsEnabled = true,
+                CreatedAt = now,
+                UpdatedAt = now,
+                CreatedBy = volunteer.Id,
+                UpdatedBy = volunteer.Id
+            });
+            await db.SaveChangesAsync();
+            logger.LogInformation("Seeded alert subscription for volunteer {VolunteerId} in {Area}", volunteer.Id, area);
+        }
+
+        if (await db.Alerts.AnyAsync())
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(caregiverId))
+        {
+            return;
+        }
+
+        var openCase = await db.MissingCases
+            .Include(c => c.Patient)
+            .Where(c =>
+                c.Patient!.CaregiverId == caregiverId &&
+                (c.Status == CaseStatus.Pending || c.Status == CaseStatus.Active))
+            .OrderByDescending(c => c.CreatedAt)
+            .FirstOrDefaultAsync();
+
+        if (openCase?.Patient is null)
+        {
+            return;
+        }
+
+        var sentAt = DateTime.UtcNow.AddHours(-5);
+        db.Alerts.Add(new Alert
+        {
+            CaseId = openCase.Id,
+            Area = area,
+            Message = $"{openCase.Patient.Name} was reported missing near {openCase.LastSeenLocation}.",
+            SentAt = sentAt,
+            CreatedAt = sentAt,
+            UpdatedAt = sentAt,
+            CreatedBy = caregiverId,
+            UpdatedBy = caregiverId
+        });
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded demo alert for case {CaseId} in {Area}", openCase.Id, area);
     }
 
     private static async Task<ApplicationUser?> EnsureUserAsync(

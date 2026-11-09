@@ -1,0 +1,103 @@
+using alzheimer_alert_system.Data;
+using alzheimer_alert_system.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace alzheimer_alert_system.Repositories;
+
+public class AlertRepository : IAlertRepository
+{
+    private readonly ApplicationDbContext _db;
+
+    public AlertRepository(ApplicationDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task AddAsync(Alert alert, CancellationToken cancellationToken = default)
+    {
+        _db.Alerts.Add(alert);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Alert>> ListActiveForAreasAsync(
+        IReadOnlyCollection<string> areas,
+        CancellationToken cancellationToken = default)
+    {
+        if (areas.Count == 0)
+        {
+            return [];
+        }
+
+        var normalized = areas
+            .Select(NormalizeArea)
+            .Where(a => a.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (normalized.Count == 0)
+        {
+            return [];
+        }
+
+        // shortcut: avoid array.Contains — EF/net interprets it as ReadOnlySpan and blows up
+        var alerts = await _db.Alerts
+            .AsNoTracking()
+            .Include(a => a.Case!)
+                .ThenInclude(c => c.Patient)
+            .Where(a =>
+                a.Case!.Status == CaseStatus.Pending ||
+                a.Case.Status == CaseStatus.Active)
+            .OrderByDescending(a => a.SentAt)
+            .ToListAsync(cancellationToken);
+
+        return alerts
+            .Where(a => normalized.Contains(NormalizeArea(a.Area), StringComparer.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    public Task<Alert?> GetActiveByCaseIdAsync(int caseId, CancellationToken cancellationToken = default)
+    {
+        return _db.Alerts
+            .AsNoTracking()
+            .Include(a => a.Case!)
+                .ThenInclude(c => c.Patient)
+            .Where(a =>
+                a.CaseId == caseId &&
+                (a.Case!.Status == CaseStatus.Pending || a.Case.Status == CaseStatus.Active))
+            .OrderByDescending(a => a.SentAt)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<AlertSubscription>> ListSubscriptionsAsync(
+        string volunteerId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _db.AlertSubscriptions
+            .AsNoTracking()
+            .Where(s => s.VolunteerId == volunteerId)
+            .OrderBy(s => s.Area)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<AlertSubscription?> FindSubscriptionAsync(
+        string volunteerId,
+        string area,
+        CancellationToken cancellationToken = default)
+    {
+        var normalized = NormalizeArea(area);
+        return _db.AlertSubscriptions
+            .FirstOrDefaultAsync(
+                s => s.VolunteerId == volunteerId && s.Area.ToLower() == normalized.ToLower(),
+                cancellationToken);
+    }
+
+    public async Task AddSubscriptionAsync(
+        AlertSubscription subscription,
+        CancellationToken cancellationToken = default)
+    {
+        _db.AlertSubscriptions.Add(subscription);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string NormalizeArea(string area) => area.Trim();
+}

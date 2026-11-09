@@ -1,0 +1,25 @@
+using alzheimer_alert_system.Models;
+
+namespace alzheimer_alert_system.Repositories;
+
+public interface IAlertRepository
+{
+    Task AddAsync(Alert alert, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Alert>> ListActiveForAreasAsync(
+        IReadOnlyCollection<string> areas,
+        CancellationToken cancellationToken = default);
+
+    Task<Alert?> GetActiveByCaseIdAsync(int caseId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<AlertSubscription>> ListSubscriptionsAsync(
+        string volunteerId,
+        CancellationToken cancellationToken = default);
+
+    Task<AlertSubscription?> FindSubscriptionAsync(
+        string volunteerId,
+        string area,
+        CancellationToken cancellationToken = default);
+
+    Task AddSubscriptionAsync(AlertSubscription subscription, CancellationToken cancellationToken = default);
+}

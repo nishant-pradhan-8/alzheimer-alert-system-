@@ -19,6 +19,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Sighting> Sightings => Set<Sighting>();
 
+    public DbSet<Alert> Alerts => Set<Alert>();
+
+    public DbSet<AlertSubscription> AlertSubscriptions => Set<AlertSubscription>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -104,6 +108,40 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(s => s.ReporterId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Alert>(entity =>
+        {
+            entity.ToTable("Alerts");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Message).IsRequired().HasMaxLength(500);
+            entity.Property(a => a.Area).IsRequired().HasMaxLength(100);
+            entity.Property(a => a.CreatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(a => a.UpdatedBy).IsRequired().HasMaxLength(450);
+            entity.HasIndex(a => a.CaseId);
+            entity.HasIndex(a => a.Area);
+
+            entity.HasOne(a => a.Case)
+                .WithMany()
+                .HasForeignKey(a => a.CaseId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<AlertSubscription>(entity =>
+        {
+            entity.ToTable("AlertSubscriptions");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.VolunteerId).IsRequired().HasMaxLength(450);
+            entity.Property(s => s.Area).IsRequired().HasMaxLength(100);
+            entity.Property(s => s.Channel).IsRequired().HasMaxLength(32);
+            entity.Property(s => s.CreatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(s => s.UpdatedBy).IsRequired().HasMaxLength(450);
+            entity.HasIndex(s => new { s.VolunteerId, s.Area }).IsUnique();
+
+            entity.HasOne(s => s.Volunteer)
+                .WithMany()
+                .HasForeignKey(s => s.VolunteerId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -1,9 +1,63 @@
+@model alzheimer_alert_system.ViewModels.Volunteer.VolunteerDashboardViewModel
 @{
-    ViewData["Title"] = "Volunteer home";
+    ViewData["Title"] = "Alerts near you";
 }
 
-<section class="area-panel">
-    <p class="eyebrow-note">Volunteer</p>
-    <h1>Area alerts and sightings will live here.</h1>
-    <p class="text-muted mb-0">Subscriptions and search participation come in the next features.</p>
+<section class="vol-board">
+    <header class="vol-board-head">
+        <div>
+            <h1>Active alerts near you</h1>
+            <p>
+                @if (Model.WatchAreas.Count == 0)
+                {
+                    <text>Set an area on your profile to receive neighborhood alerts.</text>
+                }
+                else
+                {
+                    <text>Watching @string.Join(", ", Model.WatchAreas). Help look, then open a case for details.</text>
+                }
+            </p>
+        </div>
+        <p class="vol-board-count" aria-live="polite">
+            <span class="vol-board-count-num">@Model.Alerts.Count</span>
+            <span class="vol-board-count-label">@(Model.Alerts.Count == 1 ? "open alert" : "open alerts")</span>
+        </p>
+    </header>
+
+    @if (Model.Alerts.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            <p>No active alerts in your watched areas right now.</p>
+            <p class="mb-0">When a caregiver reports someone missing nearby, it will show up here.</p>
+        </div>
+    }
+    else
+    {
+        <ol class="vol-alert-rail">
+            @foreach (var alert in Model.Alerts)
+            {
+                <li>
+                    <a class="vol-alert-row"
+                       asp-area="Volunteer"
+                       asp-controller="Cases"
+                       asp-action="Details"
+                       asp-route-id="@alert.CaseId">
+                        <div class="vol-alert-main">
+                            <p class="vol-alert-name">@alert.PatientName</p>
+                            <p class="vol-alert-meta">
+                                @alert.PatientAge · @alert.PatientGender ·
+                                <span class="case-status status-@alert.Status.ToString().ToLowerInvariant()">@alert.Status</span>
+                            </p>
+                            <p class="vol-alert-place">Last seen: @alert.LastSeenLocation</p>
+                            <p class="vol-alert-message">@alert.Message</p>
+                        </div>
+                        <div class="vol-alert-side">
+                            <span class="vol-alert-area">@alert.Area</span>
+                            <time datetime="@alert.SentAt.ToString("o")">@alert.SentAt.ToLocalTime().ToString("g")</time>
+                        </div>
+                    </a>
+                </li>
+            }
+        </ol>
+    }
 </section>

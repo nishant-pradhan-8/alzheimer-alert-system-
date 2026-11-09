@@ -8,15 +8,18 @@ public class AccountService : IAccountService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IAlertService _alerts;
     private readonly ILogger<AccountService> _logger;
 
     public AccountService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
+        IAlertService alerts,
         ILogger<AccountService> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _alerts = alerts;
         _logger = logger;
     }
 
@@ -50,6 +53,12 @@ public class AccountService : IAccountService
         }
 
         await _userManager.AddToRoleAsync(user, model.Role);
+
+        if (string.Equals(model.Role, AppRoles.Volunteer, StringComparison.Ordinal))
+        {
+            await _alerts.EnsureDefaultSubscriptionAsync(user.Id, user.Area);
+        }
+
         await _signInManager.SignInAsync(user, isPersistent: false);
         _logger.LogInformation("Registered {Role} user {Email}", model.Role, model.Email);
 

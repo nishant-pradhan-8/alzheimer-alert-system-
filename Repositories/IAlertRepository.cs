@@ -6,6 +6,8 @@ public interface IAlertRepository
 {
     Task AddAsync(Alert alert, CancellationToken cancellationToken = default);
 
+    Task<bool> AnyForCaseAsync(int caseId, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Alert>> ListActiveForAreasAsync(
         IReadOnlyCollection<string> areas,
         CancellationToken cancellationToken = default);

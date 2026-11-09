@@ -1,0 +1,92 @@
+@model IReadOnlyList<alzheimer_alert_system.ViewModels.Authority.UserListItemViewModel>
+@using alzheimer_alert_system.Models
+@{
+    ViewData["Title"] = "Users";
+}
+
+<section class="auth-queue-page">
+    <header class="auth-queue-page-head">
+        <div>
+            <h1>Users</h1>
+            <p>View accounts, change roles, and deactivate people who should no longer sign in.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-area="Authority" asp-controller="Home" asp-action="Index">Back to desk</a>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            <p>No registered users yet.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="auth-user-list" aria-label="Registered users">
+            @foreach (var user in Model)
+            {
+                <li class="auth-user-row@(user.IsDeactivated ? " is-deactivated" : "")">
+                    <div class="auth-user-main">
+                        <p class="patient-name">
+                            @user.FullName
+                            @if (user.IsSelf)
+                            {
+                                <span class="auth-user-you">You</span>
+                            }
+                        </p>
+                        <p class="patient-meta">@user.Email</p>
+                        <p class="patient-meta">
+                            @if (!string.IsNullOrWhiteSpace(user.Area))
+                            {
+                                <text>@user.Area · </text>
+                            }
+                            <span class="case-status status-@(user.IsDeactivated ? "closed" : "active")">
+                                @(user.IsDeactivated ? "Deactivated" : "Active")
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="auth-user-actions">
+                        <form asp-action="ChangeRole" method="post" class="auth-role-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="UserId" value="@user.RoleForm.UserId" />
+                            <label class="visually-hidden" for="role-@user.Id">Role for @user.FullName</label>
+                            <select id="role-@user.Id" name="Role" class="form-select form-select-sm" @(user.IsDeactivated ? "disabled" : null)>
+                                @foreach (var role in AppRoles.All)
+                                {
+                                    if (role == user.Role)
+                                    {
+                                        <option value="@role" selected>@role</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@role">@role</option>
+                                    }
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm" @(user.IsDeactivated ? "disabled" : null)>
+                                Save role
+                            </button>
+                        </form>
+
+                        @if (user.IsDeactivated)
+                        {
+                            <form asp-action="Reactivate" method="post" class="inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-primary btn-sm">Reactivate</button>
+                            </form>
+                        }
+                        else if (!user.IsSelf)
+                        {
+                            <form asp-action="Deactivate" method="post" class="inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

@@ -1,0 +1,61 @@
+@model alzheimer_alert_system.ViewModels.Authority.ArticleFormViewModel
+@{
+    ViewData["Title"] = "Edit article";
+}
+
+<section class="patient-form-shell auth-article-form">
+    <header class="auth-article-edit-head">
+        <div>
+            <h1>Edit article</h1>
+            <p class="lede mb-0">
+                <span class="case-status status-@(Model.IsPublished ? "verified" : "pending")">
+                    @(Model.IsPublished ? "Published" : "Draft")
+                </span>
+                @if (Model.IsPublished && Model.PublishedAt.HasValue)
+                {
+                    <text> · since @Model.PublishedAt.Value.ToLocalTime().ToString("g")</text>
+                }
+            </p>
+        </div>
+        <div class="sheet-actions">
+            @if (Model.IsPublished)
+            {
+                <form asp-action="Unpublish" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-outline-primary">Unpublish</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="Publish" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-primary">Publish</button>
+                </form>
+            }
+        </div>
+    </header>
+
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="IsPublished" />
+        <input type="hidden" asp-for="PublishedAt" />
+        <partial name="_ArticleFormFields" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-outline-primary" asp-action="Index">Back to list</a>
+        </div>
+    </form>
+
+    <form asp-action="Delete" method="post" class="auth-article-delete">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-outline-danger">Delete article</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

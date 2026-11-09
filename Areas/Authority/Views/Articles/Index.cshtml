@@ -1,0 +1,48 @@
+@model IReadOnlyList<alzheimer_alert_system.ViewModels.Authority.ArticleListItemViewModel>
+@{
+    ViewData["Title"] = "Awareness articles";
+}
+
+<section class="auth-queue-page">
+    <header class="auth-queue-page-head">
+        <div>
+            <h1>Awareness articles</h1>
+            <p>Write and publish guidance for caregivers, volunteers, and the public.</p>
+        </div>
+        <div class="sheet-actions">
+            <a class="btn btn-primary" asp-action="Create">New article</a>
+            <a class="btn btn-outline-primary" asp-area="Authority" asp-controller="Home" asp-action="Index">Back to desk</a>
+        </div>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            <p>No articles yet.</p>
+            <a class="btn btn-outline-primary" asp-action="Create">Write the first article</a>
+        </div>
+    }
+    else
+    {
+        <ul class="auth-queue-list auth-queue-list-full">
+            @foreach (var article in Model)
+            {
+                <li>
+                    <a asp-action="Edit" asp-route-id="@article.Id">
+                        <span class="case-status status-@(article.IsPublished ? "verified" : "pending")">
+                            @(article.IsPublished ? "Published" : "Draft")
+                        </span>
+                        <span class="patient-name">@article.Title</span>
+                        <span class="patient-meta">
+                            @if (article.IsPublished && article.PublishedAt.HasValue)
+                            {
+                                <text>Published @article.PublishedAt.Value.ToLocalTime().ToString("g") · </text>
+                            }
+                            Updated @article.UpdatedAt.ToLocalTime().ToString("g")
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

@@ -1,0 +1,22 @@
+@model alzheimer_alert_system.ViewModels.Authority.ArticleFormViewModel
+@{
+    ViewData["Title"] = "New article";
+}
+
+<section class="patient-form-shell auth-article-form">
+    <h1>New article</h1>
+    <p class="lede">Saved as a draft. Publish when the wording is ready.</p>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors"></div>
+        <partial name="_ArticleFormFields" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save draft</button>
+            <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

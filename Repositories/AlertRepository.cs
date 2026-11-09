@@ -19,6 +19,11 @@ public class AlertRepository : IAlertRepository
         await _db.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<bool> AnyForCaseAsync(int caseId, CancellationToken cancellationToken = default)
+    {
+        return _db.Alerts.AnyAsync(a => a.CaseId == caseId, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Alert>> ListActiveForAreasAsync(
         IReadOnlyCollection<string> areas,
         CancellationToken cancellationToken = default)
@@ -44,9 +49,7 @@ public class AlertRepository : IAlertRepository
             .AsNoTracking()
             .Include(a => a.Case!)
                 .ThenInclude(c => c.Patient)
-            .Where(a =>
-                a.Case!.Status == CaseStatus.Pending ||
-                a.Case.Status == CaseStatus.Active)
+            .Where(a => a.Case!.Status == CaseStatus.Active)
             .OrderByDescending(a => a.SentAt)
             .ToListAsync(cancellationToken);
 
@@ -61,9 +64,7 @@ public class AlertRepository : IAlertRepository
             .AsNoTracking()
             .Include(a => a.Case!)
                 .ThenInclude(c => c.Patient)
-            .Where(a =>
-                a.CaseId == caseId &&
-                (a.Case!.Status == CaseStatus.Pending || a.Case.Status == CaseStatus.Active))
+            .Where(a => a.CaseId == caseId && a.Case!.Status == CaseStatus.Active)
             .OrderByDescending(a => a.SentAt)
             .FirstOrDefaultAsync(cancellationToken);
     }

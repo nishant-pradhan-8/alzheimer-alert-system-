@@ -116,7 +116,7 @@ public class AlertService : IAlertService
             return null;
         }
 
-        if (missingCase.Status is not (CaseStatus.Pending or CaseStatus.Active))
+        if (missingCase.Status != CaseStatus.Active)
         {
             return null;
         }
@@ -321,8 +321,7 @@ public class AlertService : IAlertService
                 PhotoUrl = s.PhotoUrl,
                 SeenAt = s.SeenAt,
                 Status = s.Status,
-                CaseIsOpen = s.Case is not null &&
-                             (s.Case.Status == CaseStatus.Pending || s.Case.Status == CaseStatus.Active)
+                CaseIsOpen = s.Case is not null && s.Case.Status == CaseStatus.Active
             }).ToList()
         };
     }

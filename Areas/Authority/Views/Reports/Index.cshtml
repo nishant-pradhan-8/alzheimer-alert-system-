@@ -1,0 +1,44 @@
+@model IReadOnlyList<alzheimer_alert_system.ViewModels.Authority.PendingReportListItemViewModel>
+@{
+    ViewData["Title"] = "Review queue";
+}
+
+<section class="auth-queue-page">
+    <header class="auth-queue-page-head">
+        <div>
+            <h1>Review queue</h1>
+            <p>Pending missing reports. Approving releases an alert to volunteers in the area.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-area="Authority" asp-controller="Home" asp-action="Index">Back to desk</a>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            <p>The queue is clear.</p>
+            <p class="mb-0">When a caregiver submits a missing report, it lands here for approval.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="auth-queue-list auth-queue-list-full">
+            @foreach (var report in Model)
+            {
+                <li>
+                    <a asp-action="Details" asp-route-id="@report.Id">
+                        <span class="case-status status-pending">Pending</span>
+                        <span class="patient-name">@report.PatientName</span>
+                        <span class="patient-meta">Last seen @report.LastSeenLocation · @report.LastSeenTime.ToLocalTime().ToString("g")</span>
+                        <span class="patient-meta">
+                            Reported @report.CreatedAt.ToLocalTime().ToString("g")
+                            @if (!string.IsNullOrWhiteSpace(report.CaregiverArea))
+                            {
+                                <text> · Area @report.CaregiverArea</text>
+                            }
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

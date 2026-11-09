@@ -1,4 +1,5 @@
 using alzheimer_alert_system.Models;
+using alzheimer_alert_system.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,8 +9,17 @@ namespace alzheimer_alert_system.Areas.Authority.Controllers;
 [Authorize(Roles = AppRoles.Authority)]
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IAuthorityService _authority;
+
+    public HomeController(IAuthorityService authority)
     {
-        return View();
+        _authority = authority;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var dashboard = await _authority.GetDashboardAsync();
+        return View(dashboard);
     }
 }

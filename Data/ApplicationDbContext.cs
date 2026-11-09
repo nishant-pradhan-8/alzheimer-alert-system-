@@ -23,6 +23,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<AlertSubscription> AlertSubscriptions => Set<AlertSubscription>();
 
+    public DbSet<AwarenessArticle> AwarenessArticles => Set<AwarenessArticle>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -142,6 +144,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(s => s.VolunteerId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<AwarenessArticle>(entity =>
+        {
+            entity.ToTable("AwarenessArticles");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Title).IsRequired().HasMaxLength(200);
+            entity.Property(a => a.Content).IsRequired().HasMaxLength(20000);
+            entity.Property(a => a.CreatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(a => a.UpdatedBy).IsRequired().HasMaxLength(450);
+            entity.HasIndex(a => a.PublishedAt);
         });
     }
 }

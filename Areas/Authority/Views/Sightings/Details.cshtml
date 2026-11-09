@@ -1,0 +1,78 @@
+@model alzheimer_alert_system.ViewModels.Authority.PendingSightingDetailsViewModel
+@{
+    ViewData["Title"] = $"Sighting · {Model.PatientName}";
+}
+
+<article class="case-sheet auth-review-sheet">
+    <header class="case-sheet-head">
+        <div>
+            <p class="sheet-kicker">Sighting review</p>
+            <h1>@Model.PatientName</h1>
+            <p class="sheet-summary">
+                <span class="case-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+                Case
+                <a asp-area="Authority" asp-controller="Cases" asp-action="Details" asp-route-id="@Model.CaseId">#@Model.CaseId</a>
+                ·
+                <span class="case-status status-@Model.CaseStatus.ToString().ToLowerInvariant()">@Model.CaseStatus</span>
+            </p>
+        </div>
+        @if (Model.CanDecide)
+        {
+            <div class="sheet-actions">
+                <form asp-action="Verify" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-primary">Verify sighting</button>
+                </form>
+            </div>
+        }
+    </header>
+
+    <dl class="profile-facts">
+        <div>
+            <dt>Location</dt>
+            <dd>@Model.Location</dd>
+        </div>
+        <div>
+            <dt>Seen at</dt>
+            <dd>@Model.SeenAt.ToLocalTime().ToString("g")</dd>
+        </div>
+        <div>
+            <dt>Description</dt>
+            <dd>@Model.Description</dd>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+        {
+            <div>
+                <dt>Photo reference</dt>
+                <dd><code class="photo-path">@Model.PhotoUrl</code></dd>
+            </div>
+        }
+    </dl>
+
+    @if (Model.CanDecide)
+    {
+        <section class="auth-reject-panel" aria-labelledby="reject-sighting-heading">
+            <h2 id="reject-sighting-heading">Reject this sighting</h2>
+            <p>Marks the sighting as rejected and adds a note on the case timeline.</p>
+            <form asp-action="Reject" method="post" class="auth-reject-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="SightingId" value="@Model.RejectForm.SightingId" />
+                <div class="mb-3">
+                    <label class="form-label" for="reject-sighting-reason">Rejection reason</label>
+                    <textarea id="reject-sighting-reason" name="Reason" class="form-control" rows="3" maxlength="2000" required>@Model.RejectForm.Reason</textarea>
+                    <span class="text-danger" asp-validation-for="RejectForm.Reason"></span>
+                </div>
+                <button type="submit" class="btn btn-outline-danger">Reject sighting</button>
+            </form>
+        </section>
+    }
+
+    <p class="sheet-back">
+        <a asp-action="Index">Back to sighting queue</a>
+    </p>
+</article>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

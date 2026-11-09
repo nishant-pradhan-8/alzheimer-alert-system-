@@ -56,6 +56,24 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="Authority" asp-controller="Home" asp-action="Index">Authority</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Authority" asp-controller="Reports" asp-action="Index">Review queue</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Authority" asp-controller="Sightings" asp-action="Index">Sightings</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Authority" asp-controller="Cases" asp-action="Index">Cases</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Authority" asp-controller="Users" asp-action="Index">Users</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Authority" asp-controller="Articles" asp-action="Index">Articles</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Authority" asp-controller="Analytics" asp-action="Index">Analytics</a>
+                            </li>
                         }
                     </ul>
                     @await Html.PartialAsync("_LoginPartial")

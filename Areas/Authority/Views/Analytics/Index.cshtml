@@ -1,0 +1,90 @@
+@model alzheimer_alert_system.ViewModels.Authority.AnalyticsViewModel
+@{
+    ViewData["Title"] = "Analytics";
+    var monthTotal = Model.CasesByMonth.Sum(m => m.Count);
+    var areaTotal = Model.CasesByArea.Sum(a => a.Count);
+}
+
+<section class="auth-queue-page">
+    <header class="auth-queue-page-head">
+        <div>
+            <h1>Analytics</h1>
+            <p>Cases opened in the last 12 months, by month and caregiver area.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-area="Authority" asp-controller="Home" asp-action="Index">Back to desk</a>
+    </header>
+
+    <div class="auth-analytics-grid">
+        <section class="auth-analytics-panel" aria-labelledby="by-month-heading">
+            <h2 id="by-month-heading">Cases per month</h2>
+            @if (monthTotal == 0)
+            {
+                <div class="empty-invite" role="status">
+                    <p>No cases in the last 12 months.</p>
+                </div>
+            }
+            else
+            {
+                <table class="auth-analytics-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Month</th>
+                            <th scope="col">Cases</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.CasesByMonth)
+                        {
+                            <tr>
+                                <th scope="row">@row.Label</th>
+                                <td>@row.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row">Total</th>
+                            <td>@monthTotal</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+        </section>
+
+        <section class="auth-analytics-panel" aria-labelledby="by-area-heading">
+            <h2 id="by-area-heading">Cases by area</h2>
+            @if (areaTotal == 0)
+            {
+                <div class="empty-invite" role="status">
+                    <p>No area data yet. Cases inherit the caregiver’s area.</p>
+                </div>
+            }
+            else
+            {
+                <table class="auth-analytics-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Area</th>
+                            <th scope="col">Cases</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.CasesByArea)
+                        {
+                            <tr>
+                                <th scope="row">@row.Area</th>
+                                <td>@row.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row">Total</th>
+                            <td>@areaTotal</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+        </section>
+    </div>
+</section>

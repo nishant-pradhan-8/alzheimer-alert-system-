@@ -81,7 +81,13 @@ public class AccountService : IAccountService
 
         if (result.IsLockedOut)
         {
-            return new AuthResult(false, "This account is temporarily locked. Try again later.");
+            var deactivated = user.LockoutEnd.HasValue &&
+                              user.LockoutEnd > DateTimeOffset.UtcNow.AddYears(1);
+            return new AuthResult(
+                false,
+                deactivated
+                    ? "This account has been deactivated. Contact an administrator."
+                    : "This account is temporarily locked. Try again later.");
         }
 
         if (!result.Succeeded)

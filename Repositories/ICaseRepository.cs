@@ -25,5 +25,23 @@ public interface ICaseRepository
     Task<IReadOnlyList<Sighting>> ListSightingsByReporterAsync(
         string reporterId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<MissingCase>> ListPendingAsync(CancellationToken cancellationToken = default);
+
+    Task<int> CountByStatusAsync(CaseStatus status, CancellationToken cancellationToken = default);
+
+    Task<int> CountSightingsAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<MissingCase>> ListFoundAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<MissingCase>> ListAllAsync(CaseStatus? status, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Sighting>> ListPendingSightingsAsync(CancellationToken cancellationToken = default);
+
+    Task UpdateSightingAsync(Sighting sighting, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<MissingCase>> ListCreatedSinceAsync(
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default);
 }
 

@@ -91,6 +91,82 @@ public class CaseRepository : ICaseRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<MissingCase>> ListPendingAsync(CancellationToken cancellationToken = default)
+    {
+        return await _db.MissingCases
+            .AsNoTracking()
+            .Include(c => c.Patient)
+            .Where(c => c.Status == CaseStatus.Pending)
+            .OrderBy(c => c.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<int> CountByStatusAsync(CaseStatus status, CancellationToken cancellationToken = default)
+    {
+        return _db.MissingCases.CountAsync(c => c.Status == status, cancellationToken);
+    }
+
+    public Task<int> CountSightingsAsync(CancellationToken cancellationToken = default)
+    {
+        return _db.Sightings.CountAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MissingCase>> ListFoundAsync(CancellationToken cancellationToken = default)
+    {
+        return await _db.MissingCases
+            .AsNoTracking()
+            .Where(c => c.Status == CaseStatus.Found)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MissingCase>> ListAllAsync(
+        CaseStatus? status,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _db.MissingCases
+            .AsNoTracking()
+            .Include(c => c.Patient)
+            .AsQueryable();
+
+        if (status.HasValue)
+        {
+            query = query.Where(c => c.Status == status.Value);
+        }
+
+        return await query
+            .OrderByDescending(c => c.UpdatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Sighting>> ListPendingSightingsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _db.Sightings
+            .AsNoTracking()
+            .Include(s => s.Case!)
+                .ThenInclude(c => c.Patient)
+            .Where(s => s.Status == SightingStatus.Pending)
+            .OrderBy(s => s.SeenAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task UpdateSightingAsync(Sighting sighting, CancellationToken cancellationToken = default)
+    {
+        _db.Sightings.Update(sighting);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MissingCase>> ListCreatedSinceAsync(
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default)
+    {
+        return await _db.MissingCases
+            .AsNoTracking()
+            .Include(c => c.Patient)
+            .Where(c => c.CreatedAt >= sinceUtc)
+            .ToListAsync(cancellationToken);
+    }
+
     private IQueryable<MissingCase> OpenCasesQuery() =>
         _db.MissingCases.Where(c => c.Status == CaseStatus.Pending || c.Status == CaseStatus.Active);
 }

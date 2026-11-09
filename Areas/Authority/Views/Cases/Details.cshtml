@@ -1,0 +1,159 @@
+@model alzheimer_alert_system.ViewModels.Authority.AuthorityCaseDetailsViewModel
+@{
+    ViewData["Title"] = $"Case · {Model.PatientName}";
+}
+
+<article class="case-sheet auth-review-sheet">
+    <header class="case-sheet-head">
+        <div>
+            <p class="sheet-kicker">Case management</p>
+            <h1>@Model.PatientName</h1>
+            <p class="sheet-summary">
+                <span class="case-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+                Reported @Model.CreatedAt.ToLocalTime().ToString("g")
+                @if (!string.IsNullOrWhiteSpace(Model.CaregiverArea))
+                {
+                    <text> · Area @Model.CaregiverArea</text>
+                }
+            </p>
+        </div>
+        <div class="sheet-actions">
+            @if (Model.IsPendingReview)
+            {
+                <a class="btn btn-primary" asp-area="Authority" asp-controller="Reports" asp-action="Details" asp-route-id="@Model.Id">Open in review queue</a>
+            }
+            @if (Model.CanReopen)
+            {
+                <form asp-action="Reopen" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-primary">Reopen as active</button>
+                </form>
+            }
+        </div>
+    </header>
+
+    <dl class="profile-facts">
+        <div>
+            <dt>Age / gender</dt>
+            <dd>@Model.PatientAge · @Model.PatientGender</dd>
+        </div>
+        <div>
+            <dt>Last seen location</dt>
+            <dd>@Model.LastSeenLocation</dd>
+        </div>
+        <div>
+            <dt>Last seen time</dt>
+            <dd>@Model.LastSeenTime.ToLocalTime().ToString("g")</dd>
+        </div>
+        <div>
+            <dt>Clothing / appearance</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Clothing) ? "—" : Model.Clothing)</dd>
+        </div>
+        <div>
+            <dt>Familiar places</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.FamiliarPlaces) ? "—" : Model.FamiliarPlaces)</dd>
+        </div>
+        <div>
+            <dt>Emergency contact</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.EmergencyContact) ? "—" : Model.EmergencyContact)</dd>
+        </div>
+        <div>
+            <dt>Medical notes</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.MedicalNotes) ? "—" : Model.MedicalNotes)</dd>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+        {
+            <div>
+                <dt>Photo reference</dt>
+                <dd><code class="photo-path">@Model.PhotoUrl</code></dd>
+            </div>
+        }
+    </dl>
+
+    <section class="case-sightings" aria-labelledby="sightings-heading">
+        <h2 id="sightings-heading">Sightings</h2>
+        @if (Model.Sightings.Count == 0)
+        {
+            <p class="text-muted mb-0" role="status">No sightings on this case yet.</p>
+        }
+        else
+        {
+            <ul class="sighting-list">
+                @foreach (var sighting in Model.Sightings)
+                {
+                    <li>
+                        <div class="sighting-head">
+                            <span class="case-status status-@sighting.Status.ToString().ToLowerInvariant()">@sighting.Status</span>
+                            <time datetime="@sighting.SeenAt.ToString("o")">Seen @sighting.SeenAt.ToLocalTime().ToString("g")</time>
+                            @if (sighting.Status == alzheimer_alert_system.Models.SightingStatus.Pending)
+                            {
+                                <a asp-area="Authority" asp-controller="Sightings" asp-action="Details" asp-route-id="@sighting.Id">Review</a>
+                            }
+                        </div>
+                        <p class="sighting-place">@sighting.Location</p>
+                        <p class="sighting-body">@sighting.Description</p>
+                        @if (!string.IsNullOrWhiteSpace(sighting.PhotoUrl))
+                        {
+                            <p class="sighting-photo"><code class="photo-path">@sighting.PhotoUrl</code></p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="case-timeline" aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">Timeline</h2>
+        @if (Model.Timeline.Count == 0)
+        {
+            <p class="text-muted mb-0" role="status">No updates yet.</p>
+        }
+        else
+        {
+            <ol class="timeline-rail">
+                @foreach (var entry in Model.Timeline)
+                {
+                    <li>
+                        <time datetime="@entry.CreatedAt.ToString("o")">@entry.CreatedAt.ToLocalTime().ToString("g")</time>
+                        <p>@entry.Message</p>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    <section class="auth-note-panel" aria-labelledby="note-heading">
+        <h2 id="note-heading">Add a note</h2>
+        <form asp-action="AddNote" method="post" class="auth-reject-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CaseId" value="@Model.NoteForm.CaseId" />
+            <div class="mb-3">
+                <label class="form-label" for="case-note">Note</label>
+                <textarea id="case-note" name="Message" class="form-control" rows="3" maxlength="2000" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">Save note</button>
+        </form>
+    </section>
+
+    @if (Model.CanClose)
+    {
+        <section class="auth-reject-panel" aria-labelledby="close-heading">
+            <h2 id="close-heading">Close this case</h2>
+            <p>Closes Active or Found cases. Volunteers will no longer see an alert for this person.</p>
+            <form asp-action="Close" method="post" class="auth-reject-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="CaseId" value="@Model.CloseForm.CaseId" />
+                <div class="mb-3">
+                    <label class="form-label" for="close-note">Closing note</label>
+                    <textarea id="close-note" name="Message" class="form-control" rows="3" maxlength="2000" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-outline-danger">Close case</button>
+            </form>
+        </section>
+    }
+
+    <p class="sheet-back">
+        <a asp-action="Index">Back to cases</a>
+    </p>
+</article>

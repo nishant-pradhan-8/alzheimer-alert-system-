@@ -24,6 +24,7 @@ public static class DbInitializer
             }
         }
 
+        ApplicationUser? authority = null;
         var adminEmail = config["Seed:AdminEmail"] ?? "admin@safereturn.local";
         var adminPassword = config["Seed:AdminPassword"];
         if (string.IsNullOrWhiteSpace(adminPassword))
@@ -32,7 +33,7 @@ public static class DbInitializer
         }
         else
         {
-            await EnsureUserAsync(
+            authority = await EnsureUserAsync(
                 userManager,
                 logger,
                 email: adminEmail,
@@ -80,6 +81,51 @@ public static class DbInitializer
         {
             await SeedVolunteerAlertsAsync(db, caregiver?.Id, volunteer, logger);
         }
+
+        if (authority is not null)
+        {
+            await SeedArticlesAsync(db, authority.Id, logger);
+        }
+    }
+
+    private static async Task SeedArticlesAsync(ApplicationDbContext db, string authorityId, ILogger logger)
+    {
+        if (await db.AwarenessArticles.AnyAsync())
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        db.AwarenessArticles.AddRange(
+            new AwarenessArticle
+            {
+                Title = "What to do if someone with Alzheimer's goes missing",
+                Content =
+                    "Stay calm and search familiar places first — temples, tea shops, parks, and routes they walk every day. " +
+                    "Call people who know them, then file a missing report in SafeReturn so nearby volunteers can help. " +
+                    "Keep a recent photo, clothing description, and emergency contacts ready before you need them.",
+                PublishedAt = now.AddDays(-3),
+                CreatedAt = now.AddDays(-3),
+                UpdatedAt = now.AddDays(-3),
+                CreatedBy = authorityId,
+                UpdatedBy = authorityId
+            },
+            new AwarenessArticle
+            {
+                Title = "Draft: Neighbourhood watch tips for volunteers",
+                Content =
+                    "Watch for people who look lost near busy roads and junctions. Approach calmly, ask if they need help getting home, " +
+                    "and submit a sighting with the exact place and time. Do not chase or restrain anyone — stay with them if it is safe " +
+                    "and wait for caregivers or authorities.",
+                PublishedAt = null,
+                CreatedAt = now.AddDays(-1),
+                UpdatedAt = now.AddDays(-1),
+                CreatedBy = authorityId,
+                UpdatedBy = authorityId
+            });
+
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded sample awareness articles");
     }
 
     private static async Task SeedPatientsAsync(ApplicationDbContext db, string caregiverId, ILogger logger)
@@ -261,15 +307,64 @@ public static class DbInitializer
             return;
         }
 
-        var openCase = await db.MissingCases
+        // Pending cases stay alert-free for Authority review; volunteer demo needs an Active case.
+        var activeCase = await db.MissingCases
             .Include(c => c.Patient)
-            .Where(c =>
-                c.Patient!.CaregiverId == caregiverId &&
-                (c.Status == CaseStatus.Pending || c.Status == CaseStatus.Active))
+            .Where(c => c.Patient!.CaregiverId == caregiverId && c.Status == CaseStatus.Active)
             .OrderByDescending(c => c.CreatedAt)
             .FirstOrDefaultAsync();
 
-        if (openCase?.Patient is null)
+        if (activeCase is null)
+        {
+            var freePatient = await db.Patients
+                .Where(p => p.CaregiverId == caregiverId)
+                .Where(p => !db.MissingCases.Any(c =>
+                    c.PatientId == p.Id &&
+                    (c.Status == CaseStatus.Pending || c.Status == CaseStatus.Active)))
+                .OrderBy(p => p.Id)
+                .FirstOrDefaultAsync();
+
+            if (freePatient is null)
+            {
+                logger.LogInformation("No free patient for Active alert seed; Authority can approve the Pending case");
+                return;
+            }
+
+            var now = DateTime.UtcNow;
+            activeCase = new MissingCase
+            {
+                PatientId = freePatient.Id,
+                LastSeenLocation = "Near Patan Durbar Square",
+                LastSeenTime = now.AddHours(-8),
+                Clothing = "Maroon shawl, dark skirt",
+                Status = CaseStatus.Active,
+                CreatedAt = now.AddHours(-7),
+                UpdatedAt = now.AddHours(-6),
+                CreatedBy = caregiverId,
+                UpdatedBy = caregiverId,
+                Updates =
+                [
+                    new CaseUpdate
+                    {
+                        Message = "Reported missing near Patan Durbar Square.",
+                        CreatedBy = caregiverId,
+                        CreatedAt = now.AddHours(-7)
+                    },
+                    new CaseUpdate
+                    {
+                        Message = "Authority approved this missing person report. Alert released.",
+                        CreatedBy = caregiverId,
+                        CreatedAt = now.AddHours(-6)
+                    }
+                ]
+            };
+            db.MissingCases.Add(activeCase);
+            await db.SaveChangesAsync();
+            logger.LogInformation("Seeded demo Active case {CaseId} for volunteer alerts", activeCase.Id);
+            activeCase.Patient = freePatient;
+        }
+
+        if (activeCase.Patient is null)
         {
             return;
         }
@@ -277,9 +372,9 @@ public static class DbInitializer
         var sentAt = DateTime.UtcNow.AddHours(-5);
         db.Alerts.Add(new Alert
         {
-            CaseId = openCase.Id,
+            CaseId = activeCase.Id,
             Area = area,
-            Message = $"{openCase.Patient.Name} was reported missing near {openCase.LastSeenLocation}.",
+            Message = $"{activeCase.Patient.Name} was reported missing near {activeCase.LastSeenLocation}.",
             SentAt = sentAt,
             CreatedAt = sentAt,
             UpdatedAt = sentAt,
@@ -287,7 +382,7 @@ public static class DbInitializer
             UpdatedBy = caregiverId
         });
         await db.SaveChangesAsync();
-        logger.LogInformation("Seeded demo alert for case {CaseId} in {Area}", openCase.Id, area);
+        logger.LogInformation("Seeded demo alert for case {CaseId} in {Area}", activeCase.Id, area);
     }
 
     private static async Task<ApplicationUser?> EnsureUserAsync(

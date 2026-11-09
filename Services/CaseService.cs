@@ -1,7 +1,6 @@
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.ViewModels.Cases;
-using Microsoft.AspNetCore.Identity;
 
 namespace alzheimer_alert_system.Services;
 
@@ -9,21 +8,15 @@ public class CaseService : ICaseService
 {
     private readonly ICaseRepository _cases;
     private readonly IPatientRepository _patients;
-    private readonly IAlertService _alerts;
-    private readonly UserManager<ApplicationUser> _users;
     private readonly ILogger<CaseService> _logger;
 
     public CaseService(
         ICaseRepository cases,
         IPatientRepository patients,
-        IAlertService alerts,
-        UserManager<ApplicationUser> users,
         ILogger<CaseService> logger)
     {
         _cases = cases;
         _patients = patients;
-        _alerts = alerts;
-        _users = users;
         _logger = logger;
     }
 
@@ -142,14 +135,6 @@ public class CaseService : ICaseService
         };
 
         await _cases.AddAsync(missingCase);
-
-        var caregiver = await _users.FindByIdAsync(caregiverId);
-        var area = caregiver?.Area;
-        await _alerts.CreateForCaseAsync(
-            missingCase.Id,
-            area ?? AlertAreas.Unspecified,
-            $"{patient.Name} was reported missing near {location}.",
-            caregiverId);
 
         _logger.LogInformation(
             "Caregiver {CaregiverId} reported patient {PatientId} missing as case {CaseId}",

@@ -22,4 +22,8 @@ public interface IAlertRepository
         CancellationToken cancellationToken = default);
 
     Task AddSubscriptionAsync(AlertSubscription subscription, CancellationToken cancellationToken = default);
+
+    Task<AlertSubscription?> GetSubscriptionByIdAsync(int id, CancellationToken cancellationToken = default);
+
+    Task UpdateSubscriptionAsync(AlertSubscription subscription, CancellationToken cancellationToken = default);
 }

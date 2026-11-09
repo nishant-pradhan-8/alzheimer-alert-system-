@@ -159,19 +159,102 @@ public class AlertService : IAlertService
         };
     }
 
+    public async Task<SubscriptionIndexViewModel> GetSubscriptionsAsync(string volunteerId, string? profileArea)
+    {
+        await EnsureDefaultSubscriptionAsync(volunteerId, profileArea);
+        var subscriptions = await _alerts.ListSubscriptionsAsync(volunteerId);
+
+        return new SubscriptionIndexViewModel
+        {
+            Subscriptions = subscriptions.Select(s => new SubscriptionItemViewModel
+            {
+                Id = s.Id,
+                Area = s.Area,
+                IsEnabled = s.IsEnabled,
+                Channel = s.Channel
+            }).ToList()
+        };
+    }
+
+    public async Task<SubscriptionResult> AddSubscriptionAsync(string volunteerId, AddSubscriptionViewModel model)
+    {
+        var area = model.Area.Trim();
+        if (area.Length == 0)
+        {
+            return new SubscriptionResult(false, "Enter an area to watch.");
+        }
+
+        if (string.Equals(area, AlertAreas.Unspecified, StringComparison.OrdinalIgnoreCase))
+        {
+            return new SubscriptionResult(false, "Choose a real area name, not Unspecified.");
+        }
+
+        var existing = await _alerts.FindSubscriptionAsync(volunteerId, area);
+        if (existing is not null)
+        {
+            return new SubscriptionResult(false, $"You already watch {existing.Area}.");
+        }
+
+        var now = DateTime.UtcNow;
+        await _alerts.AddSubscriptionAsync(new AlertSubscription
+        {
+            VolunteerId = volunteerId,
+            Area = area,
+            Channel = AlertChannels.Email,
+            IsEnabled = true,
+            CreatedAt = now,
+            UpdatedAt = now,
+            CreatedBy = volunteerId,
+            UpdatedBy = volunteerId
+        });
+
+        _logger.LogInformation(
+            "Volunteer {VolunteerId} added subscription for {Area}",
+            volunteerId,
+            area);
+
+        return new SubscriptionResult(true, $"Now watching {area}.");
+    }
+
+    public async Task<SubscriptionResult> ToggleSubscriptionAsync(string volunteerId, int subscriptionId)
+    {
+        var subscription = await _alerts.GetSubscriptionByIdAsync(subscriptionId);
+        if (subscription is null || subscription.VolunteerId != volunteerId)
+        {
+            return new SubscriptionResult(false, "Subscription not found.");
+        }
+
+        subscription.IsEnabled = !subscription.IsEnabled;
+        subscription.UpdatedAt = DateTime.UtcNow;
+        subscription.UpdatedBy = volunteerId;
+        await _alerts.UpdateSubscriptionAsync(subscription);
+
+        var state = subscription.IsEnabled ? "on" : "off";
+        _logger.LogInformation(
+            "Volunteer {VolunteerId} turned {Area} {State}",
+            volunteerId,
+            subscription.Area,
+            state);
+
+        return new SubscriptionResult(
+            true,
+            subscription.IsEnabled
+                ? $"Alerts for {subscription.Area} are on."
+                : $"Alerts for {subscription.Area} are off.");
+    }
+
     private async Task<IReadOnlyList<string>> ResolveWatchAreasAsync(string volunteerId, string? profileArea)
     {
         var subscriptions = await _alerts.ListSubscriptionsAsync(volunteerId);
-        var enabled = subscriptions
-            .Where(s => s.IsEnabled)
-            .Select(s => s.Area.Trim())
-            .Where(a => a.Length > 0)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        if (enabled.Count > 0)
+        if (subscriptions.Count > 0)
         {
-            return enabled;
+            // honor explicit disables — do not fall back to profile area
+            return subscriptions
+                .Where(s => s.IsEnabled)
+                .Select(s => s.Area.Trim())
+                .Where(a => a.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         var fallback = ResolveArea(profileArea);

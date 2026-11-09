@@ -722,12 +722,112 @@ a:hover {
   max-width: 40rem;
 }
 
+.vol-subs {
+  margin: 1.75rem 0 2.5rem;
+}
+
+.vol-subs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--sr-ink);
+}
+
+.vol-subs-head h1 {
+  margin-bottom: 0.35rem;
+}
+
+.vol-subs-head p {
+  color: var(--sr-mute);
+  margin: 0;
+  max-width: 34rem;
+  line-height: 1.5;
+}
+
+.vol-subs-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .vol-subs-layout {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+.vol-subs-list,
+.vol-subs-add {
+  background: var(--sr-paper);
+  border: 1px solid var(--sr-line);
+  border-radius: calc(var(--sr-radius) + 0.15rem);
+  padding: 1.5rem;
+}
+
+.vol-subs-list h2,
+.vol-subs-add h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.vol-subs-add .lede {
+  color: var(--sr-mute);
+  margin-bottom: 1.15rem;
+  line-height: 1.5;
+}
+
+.vol-sub-rail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vol-sub-rail > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--sr-line);
+}
+
+.vol-sub-rail > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.vol-sub-rail > li.is-off .vol-sub-area {
+  color: var(--sr-mute);
+}
+
+.vol-sub-area {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin: 0 0 0.15rem;
+}
+
+.vol-sub-meta {
+  margin: 0;
+  color: var(--sr-mute);
+  font-size: 0.9rem;
+}
+
+.vol-sub-toggle {
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .care-dash-head,
   .patient-page-head,
   .patient-sheet-head,
   .case-sheet-head,
-  .vol-board-head {
+  .vol-board-head,
+  .vol-subs-head {
     animation: rise 0.55s ease-out both;
   }
 }

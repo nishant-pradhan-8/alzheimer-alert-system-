@@ -10,11 +10,13 @@
             <p>
                 @if (Model.WatchAreas.Count == 0)
                 {
-                    <text>Set an area on your profile to receive neighborhood alerts.</text>
+                    <text>No areas enabled.</text>
+                    <a asp-area="Volunteer" asp-controller="Subscriptions" asp-action="Index">Manage alert areas</a>
                 }
                 else
                 {
-                    <text>Watching @string.Join(", ", Model.WatchAreas). Help look, then open a case for details.</text>
+                    <text>Watching @string.Join(", ", Model.WatchAreas).</text>
+                    <a asp-area="Volunteer" asp-controller="Subscriptions" asp-action="Index">Manage areas</a>
                 }
             </p>
         </div>

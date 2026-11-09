@@ -44,6 +44,9 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="Volunteer" asp-controller="Home" asp-action="Index">My alerts</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Volunteer" asp-controller="Subscriptions" asp-action="Index">Alert areas</a>
+                            </li>
                         }
                         @if (User.IsInRole(AppRoles.Authority))
                         {

@@ -99,5 +99,20 @@ public class AlertRepository : IAlertRepository
         await _db.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<AlertSubscription?> GetSubscriptionByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        return _db.AlertSubscriptions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+    }
+
+    public async Task UpdateSubscriptionAsync(
+        AlertSubscription subscription,
+        CancellationToken cancellationToken = default)
+    {
+        _db.AlertSubscriptions.Update(subscription);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
     private static string NormalizeArea(string area) => area.Trim();
 }

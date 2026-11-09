@@ -2,6 +2,8 @@ using alzheimer_alert_system.ViewModels.Volunteer;
 
 namespace alzheimer_alert_system.Services;
 
+public record SubscriptionResult(bool Succeeded, string Message);
+
 public interface IAlertService
 {
     Task CreateForCaseAsync(int caseId, string area, string message, string actorId);
@@ -14,4 +16,10 @@ public interface IAlertService
         int caseId,
         string volunteerId,
         string? profileArea);
+
+    Task<SubscriptionIndexViewModel> GetSubscriptionsAsync(string volunteerId, string? profileArea);
+
+    Task<SubscriptionResult> AddSubscriptionAsync(string volunteerId, AddSubscriptionViewModel model);
+
+    Task<SubscriptionResult> ToggleSubscriptionAsync(string volunteerId, int subscriptionId);
 }

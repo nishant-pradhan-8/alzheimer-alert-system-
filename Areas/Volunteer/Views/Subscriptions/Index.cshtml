@@ -1,0 +1,75 @@
+@model alzheimer_alert_system.ViewModels.Volunteer.SubscriptionIndexViewModel
+@{
+    ViewData["Title"] = "Alert areas";
+}
+
+<section class="vol-subs">
+    <header class="vol-subs-head">
+        <div>
+            <h1>Areas you watch</h1>
+            <p>Turn neighborhoods on or off. Only enabled areas show up on My alerts.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-area="Volunteer" asp-controller="Home" asp-action="Index">Back to alerts</a>
+    </header>
+
+    <div class="vol-subs-layout">
+        <section class="vol-subs-list" aria-labelledby="watched-heading">
+            <h2 id="watched-heading">Your areas</h2>
+
+            @if (Model.Subscriptions.Count == 0)
+            {
+                <div class="empty-invite" role="status">
+                    <p>No areas yet. Add one below to start receiving alerts.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="vol-sub-rail">
+                    @foreach (var item in Model.Subscriptions)
+                    {
+                        <li class="@(item.IsEnabled ? "is-on" : "is-off")">
+                            <div class="vol-sub-main">
+                                <p class="vol-sub-area">@item.Area</p>
+                                <p class="vol-sub-meta">
+                                    @(item.IsEnabled ? "Receiving alerts" : "Paused")
+                                    · @item.Channel
+                                </p>
+                            </div>
+                            <form asp-action="Toggle" method="post" class="vol-sub-toggle">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit"
+                                        class="btn @(item.IsEnabled ? "btn-outline-primary" : "btn-primary") btn-sm"
+                                        aria-pressed="@item.IsEnabled.ToString().ToLowerInvariant()">
+                                    @(item.IsEnabled ? "Turn off" : "Turn on")
+                                </button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="vol-subs-add" aria-labelledby="add-heading">
+            <h2 id="add-heading">Add an area</h2>
+            <p class="lede">Use the same place names caregivers use, like Kathmandu or Baneshwor.</p>
+
+            <form asp-action="Add" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="AddForm.Area" class="form-label"></label>
+                    <input asp-for="AddForm.Area" class="form-control" placeholder="e.g. Patan" autocomplete="address-level2" />
+                    <span asp-validation-for="AddForm.Area" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Add area</button>
+            </form>
+        </section>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

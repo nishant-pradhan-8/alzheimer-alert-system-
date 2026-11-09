@@ -1,0 +1,19 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Port=3306;Database=alzheimer_alert_system_db;User=root;Password=;"
+  },
+  "Seed": {
+    "AdminEmail": "admin@safereturn.local",
+    "AdminPassword": "ChangeMe_Admin1",
+    "CaregiverEmail": "caregiver@safereturn.local",
+    "CaregiverPassword": "ChangeMe_Care1",
+    "VolunteerEmail": "volunteer@safereturn.local",
+    "VolunteerPassword": "ChangeMe_Vol1"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

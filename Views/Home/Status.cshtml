@@ -1,0 +1,13 @@
+@{
+    var code = ViewData["StatusCode"] as int? ?? 400;
+}
+
+<section class="area-panel my-4">
+    <h1>@(code == 404 ? "That page is missing." : "We could not complete this request.")</h1>
+    <p class="text-muted mb-3">
+        @(code == 404
+            ? "Check the address, or return home to continue."
+            : $"Error code {code}. Try again, or go back to the home page.")
+    </p>
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+</section>

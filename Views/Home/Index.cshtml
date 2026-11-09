@@ -1,8 +1,17 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <div class="hero-panel">
+        <h1 class="display-heading">Help someone with Alzheimer's find their way home.</h1>
+        <p>
+            SafeReturn connects caregivers, volunteers, and authorities when a person goes missing —
+            so the right people see the alert and can act quickly.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" asp-area="Public" asp-controller="Home" asp-action="Index">Browse public alerts</a>
+            <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">Join as caregiver or volunteer</a>
+        </div>
+    </div>
+</section>

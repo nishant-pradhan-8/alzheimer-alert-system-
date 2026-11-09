@@ -1,31 +1,204 @@
+:root {
+  --sr-mist: #e7edf2;
+  --sr-paper: #ffffff;
+  --sr-ink: #15233a;
+  --sr-mute: #5b6b7c;
+  --sr-teal: #0f6a6e;
+  --sr-teal-deep: #0a4f52;
+  --sr-signal: #b45309;
+  --sr-line: #c9d4de;
+  --sr-radius: 0.35rem;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+}
+
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
+  font-size: 16px;
   position: relative;
   min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  color: var(--sr-ink);
+  background:
+    radial-gradient(1200px 480px at 8% -10%, rgba(15, 106, 110, 0.14), transparent 60%),
+    radial-gradient(900px 420px at 100% 0%, rgba(180, 83, 9, 0.08), transparent 55%),
+    var(--sr-mist);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+body > main,
+.site-main {
+  flex: 1 0 auto;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1, h2, h3, .brand-mark, .display-heading {
+  font-family: var(--font-display);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--sr-ink);
+}
+
+a {
+  color: var(--sr-teal-deep);
+}
+
+a:hover {
+  color: var(--sr-teal);
+}
+
+.site-header {
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom: 1px solid var(--sr-line);
+  backdrop-filter: blur(8px);
+}
+
+.navbar-brand.brand-mark {
+  font-size: 1.45rem;
+  color: var(--sr-ink) !important;
+  text-decoration: none;
+}
+
+.navbar-brand .brand-accent {
+  color: var(--sr-teal);
+}
+
+.nav-link {
+  color: var(--sr-mute) !important;
+  font-weight: 500;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--sr-ink) !important;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--sr-teal);
+  --bs-btn-border-color: var(--sr-teal);
+  --bs-btn-hover-bg: var(--sr-teal-deep);
+  --bs-btn-hover-border-color: var(--sr-teal-deep);
+  --bs-btn-active-bg: var(--sr-teal-deep);
+  --bs-btn-active-border-color: var(--sr-teal-deep);
+  --bs-btn-focus-shadow-rgb: 15, 106, 110;
+  border-radius: var(--sr-radius);
+  font-weight: 600;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sr-teal-deep);
+  --bs-btn-border-color: var(--sr-teal);
+  --bs-btn-hover-bg: var(--sr-teal);
+  --bs-btn-hover-border-color: var(--sr-teal);
+  --bs-btn-hover-color: #fff;
+  border-radius: var(--sr-radius);
+  font-weight: 600;
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.nav-link:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(15, 106, 110, 0.25);
+  outline: none;
+}
+
+.site-footer {
+  border-top: 1px solid var(--sr-line);
+  background: var(--sr-paper);
+  color: var(--sr-mute);
+  padding: 1.25rem 0;
+  margin-top: auto;
+}
+
+.flash-stack {
+  margin-top: 1rem;
+}
+
+.hero {
+  padding: 3.5rem 0 3rem;
+}
+
+.hero-panel {
+  max-width: 40rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  line-height: 1.08;
+  margin-bottom: 1rem;
+}
+
+.hero p {
+  color: var(--sr-mute);
+  font-size: 1.1rem;
+  line-height: 1.55;
+  max-width: 36rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.auth-shell {
+  max-width: 28rem;
+  margin: 2.5rem auto;
+  background: var(--sr-paper);
+  border: 1px solid var(--sr-line);
+  border-radius: calc(var(--sr-radius) + 0.15rem);
+  padding: 1.75rem;
+}
+
+.auth-shell h1 {
+  font-size: 1.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.auth-shell .lede {
+  color: var(--sr-mute);
+  margin-bottom: 1.25rem;
+}
+
+.area-panel {
+  background: var(--sr-paper);
+  border: 1px solid var(--sr-line);
+  border-radius: calc(var(--sr-radius) + 0.15rem);
+  padding: 1.75rem;
+  margin-top: 1.5rem;
+}
+
+.area-panel .eyebrow-note {
+  color: var(--sr-signal);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 0.35rem;
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-panel {
+    animation: rise 0.7s ease-out both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

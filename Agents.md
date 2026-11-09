@@ -9,6 +9,158 @@ The application has four user-facing roles:
 3. Authority
 4. Public (anonymous access)
 
+
+
+## Database tables
+
+| Table | Key fields |
+|---|---|
+| `AspNetUsers` (Identity) | name, phone, role, area/region |
+| `Patients` | caregiverId, name, age, gender, photoUrl, medicalNotes, familiarPlaces, emergencyContact |
+| `MissingCases` | patientId, lastSeenLocation, lastSeenTime, clothing, status (Pending / Active / Found / Closed), createdAt |
+| `Sightings` | caseId, reporterId, location, description, photoUrl, seenAt, status (Pending / Verified / Rejected) |
+| `Alerts` | caseId, message, sentAt, area |
+| `AlertSubscriptions` | volunteerId, area, channel (email) |
+| `CaseUpdates` | caseId, message, createdBy, createdAt (timeline) |
+| `AwarenessArticles` | title, content, createdBy, publishedAt |
+| `FoundReports` | reporterId, location, description, photoUrl, status |
+
+Add auditing fields
+```
+CreatedAt
+UpdatedAt
+CreatedBy
+UpdatedBy
+```
+
+## Features by Role
+### Caregiver
+
+\- Dashboard
+
+- View my patients.
+- View my active cases.
+
+\- Patient Profile Management
+
+- Add new patient profiles.
+- Edit existing patient information.
+- View patient profiles.
+- Delete patient profiles.
+- Upload patient photos
+
+\- Missing Person Reports
+
+- Report a patient as missing.
+- Provide last-seen details and location.
+
+\- Case Management
+
+- Track case status and timeline.
+- View and respond to sightings associated with my cases.
+- Mark a missing person case as found.
+
+### Community Volunteer
+
+\- Dashboard
+
+- View active missing person alerts in my area.
+
+\- Alert Subscriptions
+
+- Manage alert subscriptions by area.
+- Enable or disable alert notifications.
+
+\- Case Information
+
+- View details of active missing person cases.
+
+\- Sighting Management
+
+- Submit a sighting report.
+- View personal sighting history.
+
+\- Search Participation
+
+- Toggle the "I'm Searching" status for a case.
+
+### Authority / Admin
+
+\- Dashboard
+
+- View statistics, including:
+  - Total active cases.
+  - Total found cases.
+  - Total sightings.
+  - Average time taken to find a missing person.
+
+\- Missing Report Management
+
+- Review missing person reports.
+- Approve or reject missing person reports.
+- Trigger alerts upon report approval.
+
+\- Sighting Management
+
+- Review submitted sightings.
+- Verify or reject sightings.
+
+\- Case Management
+
+- Update case status.
+- Close cases.
+- Add case notes.
+
+\- User Management
+
+- View registered users.
+- Deactivate users.
+- Change user roles.
+
+\- Awareness Content Management
+
+- Publish awareness articles.
+- Edit and manage existing articles.
+
+\- Reports and Analytics
+
+- View cases per month.
+- View cases by geographical area.
+- Analyze missing person case statistics.
+
+### Public User
+
+\- Public Alerts
+
+- Browse active missing person alerts without logging in.
+
+\- Search Missing Persons
+
+- Search for missing persons by name.
+- Filter cases by area.
+- Filter cases by date.
+
+\- Case Details
+
+- View public case details.
+- Access only public-safe information.
+- Restrict access to sensitive information, such as medical notes.
+
+\- Public Sighting Reports
+
+- Submit a report about a found person.
+- Report a person who appears lost or disoriented.
+
+\- Awareness and Education
+
+- Browse awareness articles.
+- Read tips on identifying and assisting people with Alzheimer's disease.
+
+\- Emergency Contacts
+
+- View contact information.
+- Access emergency contact numbers.
+
 ## Architecture
 - Use ASP.NET Core MVC.
 - Use mysql as database.
@@ -160,3 +312,5 @@ Contains:
 Entities live in `Models/`:
 
 ViewModels live in `ViewModels/`:
+
+

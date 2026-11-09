@@ -1,0 +1,62 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# VS Code
+.vscode/
+
+# NuGet
+packages/
+*.nupkg
+
+# Logs
+*.log
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# Test Results
+TestResults/
+
+# Publish Output
+publish/
+wwwroot/dist/
+wwwroot/lib/
+
+# Entity Framework
+*.mdf
+*.ldf
+
+# SQL Server
+*.bak
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.*
+
+# App secrets
+appsettings.Development.json
+secrets.json
+
+# User Secrets
+**/secrets.json
+
+# Azure
+.publishsettings
+
+# Generated files
+Generated/

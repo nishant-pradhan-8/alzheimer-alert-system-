@@ -1,0 +1,66 @@
+@model alzheimer_alert_system.ViewModels.Cases.CaseDetailsViewModel
+@{
+    ViewData["Title"] = $"Case · {Model.PatientName}";
+}
+
+<article class="case-sheet">
+    <header class="case-sheet-head">
+        <div>
+            <p class="sheet-kicker">Missing person case</p>
+            <h1>@Model.PatientName</h1>
+            <p class="sheet-summary">
+                <span class="case-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+                Reported @Model.CreatedAt.ToLocalTime().ToString("g")
+            </p>
+        </div>
+        <div class="sheet-actions">
+            <a class="btn btn-outline-primary" asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">Patient profile</a>
+            @if (Model.CanMarkFound)
+            {
+                <form asp-action="MarkFound" method="post" class="inline-form">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-primary">Mark found</button>
+                </form>
+            }
+        </div>
+    </header>
+
+    <dl class="profile-facts">
+        <div>
+            <dt>Last seen location</dt>
+            <dd>@Model.LastSeenLocation</dd>
+        </div>
+        <div>
+            <dt>Last seen time</dt>
+            <dd>@Model.LastSeenTime.ToLocalTime().ToString("g")</dd>
+        </div>
+        <div>
+            <dt>Clothing / appearance</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Clothing) ? "—" : Model.Clothing)</dd>
+        </div>
+    </dl>
+
+    <section class="case-timeline" aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">Timeline</h2>
+        @if (Model.Timeline.Count == 0)
+        {
+            <p class="text-muted mb-0" role="status">No updates yet.</p>
+        }
+        else
+        {
+            <ol class="timeline-rail">
+                @foreach (var entry in Model.Timeline)
+                {
+                    <li>
+                        <time datetime="@entry.CreatedAt.ToString("o")">@entry.CreatedAt.ToLocalTime().ToString("g")</time>
+                        <p>@entry.Message</p>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    <p class="sheet-back">
+        <a asp-action="Index">Back to open cases</a>
+    </p>
+</article>

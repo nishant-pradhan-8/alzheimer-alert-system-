@@ -7,11 +7,16 @@ namespace alzheimer_alert_system.Services;
 public class PatientService : IPatientService
 {
     private readonly IPatientRepository _patients;
+    private readonly ICaseRepository _cases;
     private readonly ILogger<PatientService> _logger;
 
-    public PatientService(IPatientRepository patients, ILogger<PatientService> logger)
+    public PatientService(
+        IPatientRepository patients,
+        ICaseRepository cases,
+        ILogger<PatientService> logger)
     {
         _patients = patients;
+        _cases = cases;
         _logger = logger;
     }
 
@@ -29,6 +34,8 @@ public class PatientService : IPatientService
             return null;
         }
 
+        var openCase = await _cases.GetOpenByPatientIdAsync(id);
+
         return new PatientDetailsViewModel
         {
             Id = patient.Id,
@@ -39,7 +46,8 @@ public class PatientService : IPatientService
             MedicalNotes = patient.MedicalNotes,
             FamiliarPlaces = patient.FamiliarPlaces,
             EmergencyContact = patient.EmergencyContact,
-            UpdatedAt = patient.UpdatedAt
+            UpdatedAt = patient.UpdatedAt,
+            OpenCaseId = openCase?.Id
         };
     }
 
@@ -137,7 +145,11 @@ public class PatientService : IPatientService
             return new PatientResult(false, "Patient not found.");
         }
 
-        // Phase 2: block delete when patient has an open MissingCase (Pending/Active)
+        if (await _cases.HasOpenCaseForPatientAsync(id))
+        {
+            return new PatientResult(false, "Cannot delete a patient with an open missing case. Mark the case found first.");
+        }
+
         await _patients.DeleteAsync(patient);
         _logger.LogInformation("Caregiver {CaregiverId} deleted patient {PatientId}", caregiverId, id);
         return new PatientResult(true, "Patient profile removed.");

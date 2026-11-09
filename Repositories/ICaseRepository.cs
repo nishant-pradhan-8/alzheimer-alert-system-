@@ -1,0 +1,20 @@
+using alzheimer_alert_system.Models;
+
+namespace alzheimer_alert_system.Repositories;
+
+public interface ICaseRepository
+{
+    Task<IReadOnlyList<MissingCase>> ListOpenByCaregiverAsync(string caregiverId, CancellationToken cancellationToken = default);
+
+    Task<MissingCase?> GetByIdWithDetailsAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<MissingCase?> GetOpenByPatientIdAsync(int patientId, CancellationToken cancellationToken = default);
+
+    Task<bool> HasOpenCaseForPatientAsync(int patientId, CancellationToken cancellationToken = default);
+
+    Task AddAsync(MissingCase missingCase, CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(MissingCase missingCase, CancellationToken cancellationToken = default);
+
+    Task AddUpdateAsync(CaseUpdate update, CancellationToken cancellationToken = default);
+}

@@ -13,6 +13,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Patient> Patients => Set<Patient>();
 
+    public DbSet<MissingCase> MissingCases => Set<MissingCase>();
+
+    public DbSet<CaseUpdate> CaseUpdates => Set<CaseUpdate>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -42,6 +46,38 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(p => p.CaregiverId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<MissingCase>(entity =>
+        {
+            entity.ToTable("MissingCases");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.LastSeenLocation).IsRequired().HasMaxLength(300);
+            entity.Property(c => c.Clothing).HasMaxLength(500);
+            entity.Property(c => c.CreatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(c => c.UpdatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(c => c.Status).HasConversion<string>().HasMaxLength(32);
+            entity.HasIndex(c => c.PatientId);
+            entity.HasIndex(c => c.Status);
+
+            entity.HasOne(c => c.Patient)
+                .WithMany()
+                .HasForeignKey(c => c.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<CaseUpdate>(entity =>
+        {
+            entity.ToTable("CaseUpdates");
+            entity.HasKey(u => u.Id);
+            entity.Property(u => u.Message).IsRequired().HasMaxLength(2000);
+            entity.Property(u => u.CreatedBy).IsRequired().HasMaxLength(450);
+            entity.HasIndex(u => u.CaseId);
+
+            entity.HasOne(u => u.Case)
+                .WithMany(c => c.Updates)
+                .HasForeignKey(u => u.CaseId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

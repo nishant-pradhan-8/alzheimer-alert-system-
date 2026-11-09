@@ -21,4 +21,9 @@ public class PatientDetailsViewModel
     public string? EmergencyContact { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public int? OpenCaseId { get; set; }
+
+    public bool HasOpenCase => OpenCaseId.HasValue;
 }
+

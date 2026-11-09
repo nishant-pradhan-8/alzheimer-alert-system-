@@ -400,10 +400,135 @@ a:hover {
   font-weight: 600;
 }
 
+.case-sheet,
+.case-roster {
+  margin-top: 0;
+}
+
+.case-sheet {
+  background: var(--sr-paper);
+  border: 1px solid var(--sr-line);
+  border-radius: calc(var(--sr-radius) + 0.15rem);
+  padding: 1.5rem;
+  margin: 1.75rem 0 2.5rem;
+}
+
+.case-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.case-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--sr-paper);
+  border: 1px solid var(--sr-line);
+  border-radius: calc(var(--sr-radius) + 0.15rem);
+  padding: 0.35rem 1.25rem;
+}
+
+.case-roster-compact {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.case-roster li + li {
+  border-top: 1px solid var(--sr-line);
+}
+
+.case-roster a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 0.1rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.case-roster a:hover .patient-name {
+  color: var(--sr-teal-deep);
+}
+
+.case-status {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--sr-teal-deep);
+}
+
+.case-status.status-pending {
+  color: var(--sr-signal);
+}
+
+.case-status.status-found,
+.case-status.status-closed {
+  color: var(--sr-mute);
+}
+
+.inline-form {
+  display: inline;
+}
+
+.case-timeline {
+  margin-top: 1.75rem;
+  padding-top: 0.5rem;
+}
+
+.case-timeline h2 {
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+
+.timeline-rail {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--sr-line);
+}
+
+.timeline-rail li {
+  position: relative;
+  padding: 0 0 1.15rem 1rem;
+}
+
+.timeline-rail li::before {
+  content: "";
+  position: absolute;
+  left: -1.35rem;
+  top: 0.35rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--sr-teal);
+  box-shadow: 0 0 0 3px var(--sr-paper);
+}
+
+.timeline-rail time {
+  display: block;
+  color: var(--sr-mute);
+  font-size: 0.85rem;
+  margin-bottom: 0.2rem;
+}
+
+.timeline-rail p {
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.5;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .care-dash-head,
   .patient-page-head,
-  .patient-sheet-head {
+  .patient-sheet-head,
+  .case-sheet-head {
     animation: rise 0.55s ease-out both;
   }
 }
+

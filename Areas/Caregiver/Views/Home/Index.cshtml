@@ -40,13 +40,33 @@
             }
         </section>
 
-        <section class="care-panel care-panel-muted" aria-labelledby="cases-heading">
+        <section class="care-panel" aria-labelledby="cases-heading">
             <div class="care-panel-head">
                 <h2 id="cases-heading">Active cases</h2>
+                <a asp-area="Caregiver" asp-controller="Cases" asp-action="Index">View all</a>
             </div>
-            <div class="empty-invite" role="status">
-                <p>Missing-person cases will appear here after you file a report.</p>
-            </div>
+
+            @if (Model.OpenCases.Count == 0)
+            {
+                <div class="empty-invite" role="status">
+                    <p>No pending or active cases right now.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="case-roster case-roster-compact">
+                    @foreach (var item in Model.OpenCases.Take(5))
+                    {
+                        <li>
+                            <a asp-area="Caregiver" asp-controller="Cases" asp-action="Details" asp-route-id="@item.Id">
+                                <span class="case-status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
+                                <span class="patient-name">@item.PatientName</span>
+                                <span class="patient-meta">@item.LastSeenLocation</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
         </section>
     </div>
 </section>

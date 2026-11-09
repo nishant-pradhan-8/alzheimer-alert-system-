@@ -11,6 +11,14 @@
             <p class="sheet-summary">@Model.Age years · @Model.Gender</p>
         </div>
         <div class="sheet-actions">
+            @if (Model.HasOpenCase)
+            {
+                <a class="btn btn-primary" asp-controller="Cases" asp-action="Details" asp-route-id="@Model.OpenCaseId">View open case</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" asp-controller="Cases" asp-action="ReportMissing" asp-route-patientId="@Model.Id">Report missing</a>
+            }
             <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
             <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
         </div>

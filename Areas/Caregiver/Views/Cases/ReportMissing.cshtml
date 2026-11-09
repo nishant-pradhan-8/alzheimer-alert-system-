@@ -1,0 +1,42 @@
+@model alzheimer_alert_system.ViewModels.Cases.ReportMissingViewModel
+@{
+    ViewData["Title"] = "Report missing";
+}
+
+<section class="patient-form-shell">
+    <h1>Report @Model.PatientName missing</h1>
+    <p class="lede">Share the last known details. The case starts as Pending until authority review.</p>
+
+    <form asp-action="ReportMissing" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors mb-3"></div>
+        <input type="hidden" asp-for="PatientId" />
+        <input type="hidden" asp-for="PatientName" />
+
+        <div class="mb-3">
+            <label asp-for="LastSeenLocation" class="form-label"></label>
+            <input asp-for="LastSeenLocation" class="form-control" />
+            <span asp-validation-for="LastSeenLocation" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="LastSeenTime" class="form-label"></label>
+            <input asp-for="LastSeenTime" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="LastSeenTime" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Clothing" class="form-label"></label>
+            <textarea asp-for="Clothing" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Clothing" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit report</button>
+            <a class="btn btn-outline-primary" asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

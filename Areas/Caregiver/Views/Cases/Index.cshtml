@@ -1,0 +1,36 @@
+@model alzheimer_alert_system.ViewModels.Cases.CaseIndexViewModel
+@{
+    ViewData["Title"] = "Open cases";
+}
+
+<section class="patient-page">
+    <header class="patient-page-head">
+        <div>
+            <h1>Open cases</h1>
+            <p>Pending and active missing reports for people in your care.</p>
+        </div>
+    </header>
+
+    @if (Model.Cases.Count == 0)
+    {
+        <div class="empty-invite empty-invite-wide" role="status">
+            <p>No open cases. Report someone missing from their patient profile.</p>
+            <a class="btn btn-outline-primary" asp-area="Caregiver" asp-controller="Patients" asp-action="Index">Go to patients</a>
+        </div>
+    }
+    else
+    {
+        <ul class="case-roster">
+            @foreach (var item in Model.Cases)
+            {
+                <li>
+                    <a asp-action="Details" asp-route-id="@item.Id">
+                        <span class="case-status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
+                        <span class="patient-name">@item.PatientName</span>
+                        <span class="patient-meta">Last seen @item.LastSeenTime.ToLocalTime().ToString("g") · @item.LastSeenLocation</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

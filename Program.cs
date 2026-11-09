@@ -40,6 +40,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<ICaseRepository, CaseRepository>();
+builder.Services.AddScoped<ICaseService, CaseService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

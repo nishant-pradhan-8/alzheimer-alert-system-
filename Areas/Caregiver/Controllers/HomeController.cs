@@ -12,10 +12,12 @@ namespace alzheimer_alert_system.Areas.Caregiver.Controllers;
 public class HomeController : Controller
 {
     private readonly IPatientService _patients;
+    private readonly ICaseService _cases;
 
-    public HomeController(IPatientService patients)
+    public HomeController(IPatientService patients, ICaseService cases)
     {
         _patients = patients;
+        _cases = cases;
     }
 
     [HttpGet]
@@ -25,6 +27,12 @@ public class HomeController : Controller
             ?? throw new InvalidOperationException("Signed-in user id is missing.");
 
         var patients = await _patients.ListForCaregiverAsync(userId);
-        return View(new CaregiverDashboardViewModel { Patients = patients });
+        var openCases = await _cases.ListOpenForCaregiverAsync(userId);
+
+        return View(new CaregiverDashboardViewModel
+        {
+            Patients = patients,
+            OpenCases = openCases
+        });
     }
 }

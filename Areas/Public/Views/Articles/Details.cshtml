@@ -1,0 +1,28 @@
+@model alzheimer_alert_system.ViewModels.Public.PublicArticleDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<article class="pub-article-sheet">
+    <header class="pub-board-head">
+        <div>
+            <h1>@Model.Title</h1>
+            <p>
+                <time datetime="@Model.PublishedAt.ToString("o")">
+                    Published @Model.PublishedAt.ToLocalTime().ToString("g")
+                </time>
+            </p>
+        </div>
+    </header>
+
+    <div class="pub-article-body">
+        @foreach (var paragraph in Model.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            <p>@paragraph</p>
+        }
+    </div>
+
+    <p class="sheet-back">
+        <a asp-action="Index">Back to awareness</a>
+    </p>
+</article>

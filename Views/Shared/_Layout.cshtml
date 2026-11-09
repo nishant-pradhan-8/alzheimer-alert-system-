@@ -27,6 +27,15 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="Public" asp-controller="Home" asp-action="Index">Public alerts</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Public" asp-controller="Reports" asp-action="Create">Report lost</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Public" asp-controller="Articles" asp-action="Index">Awareness</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Public" asp-controller="Contacts" asp-action="Index">Emergency</a>
+                        </li>
                         @if (User.IsInRole(AppRoles.Caregiver))
                         {
                             <li class="nav-item">

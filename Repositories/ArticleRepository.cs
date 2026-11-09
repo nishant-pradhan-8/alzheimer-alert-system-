@@ -21,9 +21,26 @@ public class ArticleRepository : IArticleRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<AwarenessArticle>> ListPublishedAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _db.AwarenessArticles
+            .AsNoTracking()
+            .Where(a => a.PublishedAt != null)
+            .OrderByDescending(a => a.PublishedAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<AwarenessArticle?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return _db.AwarenessArticles.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+    }
+
+    public Task<AwarenessArticle?> GetPublishedByIdAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return _db.AwarenessArticles
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id && a.PublishedAt != null, cancellationToken);
     }
 
     public async Task AddAsync(AwarenessArticle article, CancellationToken cancellationToken = default)

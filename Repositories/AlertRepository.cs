@@ -58,6 +58,50 @@ public class AlertRepository : IAlertRepository
             .ToList();
     }
 
+    public async Task<IReadOnlyList<Alert>> ListActiveAsync(
+        string? searchName = null,
+        string? area = null,
+        DateTime? fromUtc = null,
+        DateTime? toUtc = null,
+        CancellationToken cancellationToken = default)
+    {
+        var alerts = await _db.Alerts
+            .AsNoTracking()
+            .Include(a => a.Case!)
+                .ThenInclude(c => c.Patient)
+            .Where(a => a.Case!.Status == CaseStatus.Active)
+            .OrderByDescending(a => a.SentAt)
+            .ToListAsync(cancellationToken);
+
+        IEnumerable<Alert> filtered = alerts;
+
+        if (!string.IsNullOrWhiteSpace(searchName))
+        {
+            var needle = searchName.Trim();
+            filtered = filtered.Where(a =>
+                a.Case?.Patient?.Name.Contains(needle, StringComparison.OrdinalIgnoreCase) == true);
+        }
+
+        if (!string.IsNullOrWhiteSpace(area))
+        {
+            var needle = NormalizeArea(area);
+            filtered = filtered.Where(a =>
+                NormalizeArea(a.Area).Contains(needle, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (fromUtc.HasValue)
+        {
+            filtered = filtered.Where(a => a.Case!.LastSeenTime >= fromUtc.Value);
+        }
+
+        if (toUtc.HasValue)
+        {
+            filtered = filtered.Where(a => a.Case!.LastSeenTime <= toUtc.Value);
+        }
+
+        return filtered.ToList();
+    }
+
     public Task<Alert?> GetActiveByCaseIdAsync(int caseId, CancellationToken cancellationToken = default)
     {
         return _db.Alerts

@@ -1,0 +1,60 @@
+@model alzheimer_alert_system.ViewModels.Public.PublicFoundReportViewModel
+@{
+    ViewData["Title"] = "Report a lost-looking person";
+}
+
+<section class="patient-form-shell pub-report-form">
+    <h1>Report a lost-looking person</h1>
+    <p class="lede">
+        Saw someone who looks confused, lost, or may have Alzheimer's — and you are not sure
+        which alert they match? Send what you noticed. No account required.
+    </p>
+
+    <form asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors mb-3" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" placeholder="e.g. Ring Road near Kalanki" />
+            <span asp-validation-for="Location" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="5"
+                      placeholder="Approximate age, clothing, direction of travel, how they seemed…"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ContactName" class="form-label"></label>
+            <input asp-for="ContactName" class="form-control" autocomplete="name" />
+            <span asp-validation-for="ContactName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ContactPhone" class="form-label"></label>
+            <input asp-for="ContactPhone" class="form-control" autocomplete="tel" />
+            <span asp-validation-for="ContactPhone" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PhotoUrl" class="form-label"></label>
+            <input asp-for="PhotoUrl" class="form-control" placeholder="/demo/reports/example.jpg" />
+            <p class="form-hint">Optional path only — file upload comes later.</p>
+            <span asp-validation-for="PhotoUrl" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Send report</button>
+            <a class="btn btn-outline-primary"
+               asp-area="Public"
+               asp-controller="Home"
+               asp-action="Index">Back to alerts</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

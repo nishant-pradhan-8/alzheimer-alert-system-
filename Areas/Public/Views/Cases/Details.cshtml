@@ -1,0 +1,103 @@
+@model alzheimer_alert_system.ViewModels.Public.PublicCaseDetailsViewModel
+@{
+    ViewData["Title"] = $"Alert · {Model.PatientName}";
+}
+
+<article class="case-sheet pub-case-sheet">
+    <header class="case-sheet-head">
+        <div>
+            <p class="sheet-kicker">@Model.AlertArea · public alert</p>
+            <h1>@Model.PatientName</h1>
+            <p class="sheet-summary">
+                <span class="case-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+                @Model.PatientAge · @Model.PatientGender · reported @Model.CreatedAt.ToLocalTime().ToString("g")
+            </p>
+            <p class="pub-alert-message mt-2 mb-0">@Model.AlertMessage</p>
+        </div>
+    </header>
+
+    <dl class="profile-facts">
+        <div>
+            <dt>Photo reference</dt>
+            <dd>
+                @if (string.IsNullOrWhiteSpace(Model.PhotoUrl))
+                {
+                    <span class="text-muted">No photo on file</span>
+                }
+                else
+                {
+                    <code class="photo-path">@Model.PhotoUrl</code>
+                }
+            </dd>
+        </div>
+        <div>
+            <dt>Last seen location</dt>
+            <dd>@Model.LastSeenLocation</dd>
+        </div>
+        <div>
+            <dt>Last seen time</dt>
+            <dd>@Model.LastSeenTime.ToLocalTime().ToString("g")</dd>
+        </div>
+        <div>
+            <dt>Clothing / appearance</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Clothing) ? "—" : Model.Clothing)</dd>
+        </div>
+    </dl>
+
+    <section class="case-sightings" aria-labelledby="sightings-heading">
+        <div class="pub-sightings-head">
+            <h2 id="sightings-heading">Reported sightings</h2>
+            <a class="btn btn-primary btn-sm"
+               asp-action="SubmitSighting"
+               asp-route-id="@Model.CaseId">I saw this person</a>
+        </div>
+        @if (Model.Sightings.Count == 0)
+        {
+            <p class="text-muted mb-0" role="status">No public sightings yet. If you see them, tell us what you noticed.</p>
+        }
+        else
+        {
+            <ul class="sighting-list">
+                @foreach (var sighting in Model.Sightings)
+                {
+                    <li>
+                        <div class="sighting-head">
+                            <span class="case-status status-@sighting.Status.ToString().ToLowerInvariant()">@sighting.Status</span>
+                            <time datetime="@sighting.SeenAt.ToString("o")">Seen @sighting.SeenAt.ToLocalTime().ToString("g")</time>
+                        </div>
+                        <p class="sighting-place">@sighting.Location</p>
+                        <p class="sighting-body">@sighting.Description</p>
+                        @if (!string.IsNullOrWhiteSpace(sighting.PhotoUrl))
+                        {
+                            <p class="sighting-photo"><code class="photo-path">@sighting.PhotoUrl</code></p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="case-timeline" aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">Public timeline</h2>
+        @if (Model.Timeline.Count == 0)
+        {
+            <p class="text-muted mb-0" role="status">No updates yet.</p>
+        }
+        else
+        {
+            <ol class="timeline-rail">
+                @foreach (var entry in Model.Timeline)
+                {
+                    <li>
+                        <time datetime="@entry.CreatedAt.ToString("o")">@entry.CreatedAt.ToLocalTime().ToString("g")</time>
+                        <p>@entry.Message</p>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    <p class="sheet-back">
+        <a asp-area="Public" asp-controller="Home" asp-action="Index">Back to public alerts</a>
+    </p>
+</article>

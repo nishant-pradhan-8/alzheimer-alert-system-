@@ -12,6 +12,13 @@ public interface IAlertRepository
         IReadOnlyCollection<string> areas,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Alert>> ListActiveAsync(
+        string? searchName = null,
+        string? area = null,
+        DateTime? fromUtc = null,
+        DateTime? toUtc = null,
+        CancellationToken cancellationToken = default);
+
     Task<Alert?> GetActiveByCaseIdAsync(int caseId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<AlertSubscription>> ListSubscriptionsAsync(

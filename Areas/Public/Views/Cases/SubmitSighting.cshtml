@@ -1,0 +1,54 @@
+@model alzheimer_alert_system.ViewModels.Public.PublicSubmitSightingViewModel
+@{
+    ViewData["Title"] = "Report a sighting";
+}
+
+<section class="patient-form-shell pub-report-form">
+    <h1>I saw this person</h1>
+    <p class="lede">
+        You think you saw <strong>@Model.PatientName</strong>. Share where and when —
+        authorities review pending sightings. No account required.
+    </p>
+
+    <form asp-action="SubmitSighting" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors mb-3" role="alert"></div>
+        <input type="hidden" asp-for="CaseId" />
+        <input type="hidden" asp-for="PatientName" />
+
+        <div class="mb-3">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" placeholder="e.g. Tea shop near Old Baneshwor" />
+            <span asp-validation-for="Location" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="SeenAt" class="form-label"></label>
+            <input asp-for="SeenAt" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="SeenAt" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="4" placeholder="What they looked like, which way they went, who was with them…"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PhotoUrl" class="form-label"></label>
+            <input asp-for="PhotoUrl" class="form-control" placeholder="/demo/sightings/example.jpg" />
+            <p class="form-hint">Optional path only — file upload comes later.</p>
+            <span asp-validation-for="PhotoUrl" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Send sighting</button>
+            <a class="btn btn-outline-primary"
+               asp-action="Details"
+               asp-route-id="@Model.CaseId">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

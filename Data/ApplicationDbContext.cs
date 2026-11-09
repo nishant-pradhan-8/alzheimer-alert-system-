@@ -25,6 +25,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<AwarenessArticle> AwarenessArticles => Set<AwarenessArticle>();
 
+    public DbSet<FoundReport> FoundReports => Set<FoundReport>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -155,6 +157,27 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(a => a.CreatedBy).IsRequired().HasMaxLength(450);
             entity.Property(a => a.UpdatedBy).IsRequired().HasMaxLength(450);
             entity.HasIndex(a => a.PublishedAt);
+        });
+
+        builder.Entity<FoundReport>(entity =>
+        {
+            entity.ToTable("FoundReports");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.ContactName).HasMaxLength(100);
+            entity.Property(r => r.ContactPhone).HasMaxLength(40);
+            entity.Property(r => r.Location).IsRequired().HasMaxLength(300);
+            entity.Property(r => r.Description).IsRequired().HasMaxLength(2000);
+            entity.Property(r => r.PhotoUrl).HasMaxLength(500);
+            entity.Property(r => r.ReporterId).HasMaxLength(450);
+            entity.Property(r => r.CreatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(r => r.UpdatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(r => r.Status).HasConversion<string>().HasMaxLength(32);
+            entity.HasIndex(r => r.Status);
+
+            entity.HasOne(r => r.Reporter)
+                .WithMany()
+                .HasForeignKey(r => r.ReporterId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

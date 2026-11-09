@@ -1,0 +1,40 @@
+@model IReadOnlyList<alzheimer_alert_system.ViewModels.Public.PublicArticleListItemViewModel>
+@{
+    ViewData["Title"] = "Awareness";
+}
+
+<section class="pub-awareness">
+    <header class="pub-board-head">
+        <div>
+            <h1>Awareness and tips</h1>
+            <p>
+                Short guides on spotting someone who may have Alzheimer's and how to help calmly.
+            </p>
+        </div>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            <p>No published articles yet.</p>
+            <p class="mb-0">Check back after authority publishes awareness content.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="pub-article-rail">
+            @foreach (var article in Model)
+            {
+                <li>
+                    <a asp-action="Details" asp-route-id="@article.Id">
+                        <h2>@article.Title</h2>
+                        <time datetime="@article.PublishedAt.ToString("o")">
+                            Published @article.PublishedAt.ToLocalTime().ToString("d")
+                        </time>
+                        <p>@article.Excerpt</p>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

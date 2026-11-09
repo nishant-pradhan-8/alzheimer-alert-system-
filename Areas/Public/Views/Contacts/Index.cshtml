@@ -1,0 +1,33 @@
+@model alzheimer_alert_system.ViewModels.Public.PublicContactsViewModel
+@{
+    ViewData["Title"] = "Emergency contacts";
+}
+
+<section class="pub-contacts">
+    <header class="pub-board-head">
+        <div>
+            <h1>Emergency numbers</h1>
+            <p>
+                Community and emergency lines — not a patient's private caregiver contact.
+                Call emergency services first if someone is in immediate danger.
+            </p>
+        </div>
+    </header>
+
+    <ul class="pub-contact-rail">
+        @foreach (var contact in Model.Contacts)
+        {
+            <li>
+                <p class="pub-contact-name">@contact.Name</p>
+                <p class="pub-contact-number">
+                    <a href="tel:@contact.Number.Replace("-", "").Replace(" ", "")">@contact.Number</a>
+                </p>
+                <p class="pub-contact-notes">@contact.Notes</p>
+            </li>
+        }
+    </ul>
+
+    <p class="sheet-back">
+        <a asp-area="Public" asp-controller="Home" asp-action="Index">Back to public alerts</a>
+    </p>
+</section>

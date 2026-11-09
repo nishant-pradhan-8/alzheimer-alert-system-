@@ -48,6 +48,8 @@ builder.Services.AddScoped<IAuthorityService, AuthorityService>();
 builder.Services.AddScoped<IUserAdminService, UserAdminService>();
 builder.Services.AddScoped<IArticleRepository, ArticleRepository>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
+builder.Services.AddScoped<IFoundReportRepository, FoundReportRepository>();
+builder.Services.AddScoped<IPublicService, PublicService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

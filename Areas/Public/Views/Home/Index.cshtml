@@ -1,11 +1,105 @@
+@model alzheimer_alert_system.ViewModels.Public.PublicAlertIndexViewModel
 @{
     ViewData["Title"] = "Public alerts";
 }
 
-<section class="area-panel">
-    <h1>Public alerts</h1>
-    <p class="text-muted mb-0">
-        Active missing-person alerts will appear here for anyone to browse.
-        No account required.
-    </p>
+<section class="pub-board">
+    <header class="pub-board-head">
+        <div>
+            <h1>Active missing-person alerts</h1>
+            <p>
+                Anyone can browse these cases. No account needed.
+                If you recognize someone, open the alert and tell us what you saw.
+            </p>
+        </div>
+        <p class="pub-board-count" aria-live="polite">
+            <span class="pub-board-count-num">@Model.Alerts.Count</span>
+            <span class="pub-board-count-label">@(Model.Alerts.Count == 1 ? "open alert" : "open alerts")</span>
+        </p>
+    </header>
+
+    <form method="get" class="pub-filter-form" asp-area="Public" asp-controller="Home" asp-action="Index">
+        <div class="pub-filter-grid">
+            <div>
+                <label asp-for="Search" class="form-label"></label>
+                <input asp-for="Search" class="form-control" placeholder="e.g. Ram" />
+            </div>
+            <div>
+                <label asp-for="Area" class="form-label"></label>
+                <input asp-for="Area" class="form-control" placeholder="e.g. Kathmandu" />
+            </div>
+            <div>
+                <label asp-for="From" class="form-label"></label>
+                <input asp-for="From" class="form-control" asp-format="{0:yyyy-MM-dd}" />
+            </div>
+            <div>
+                <label asp-for="To" class="form-label"></label>
+                <input asp-for="To" class="form-control" asp-format="{0:yyyy-MM-dd}" />
+            </div>
+        </div>
+        <div class="pub-filter-actions">
+            <button type="submit" class="btn btn-primary">Search alerts</button>
+            @if (Model.HasFilters)
+            {
+                <a class="btn btn-outline-primary"
+                   asp-area="Public"
+                   asp-controller="Home"
+                   asp-action="Index">Clear filters</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Alerts.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            @if (Model.HasFilters)
+            {
+                <p>No active alerts match these filters.</p>
+                <p class="mb-0">
+                    <a asp-area="Public" asp-controller="Home" asp-action="Index">Clear filters</a>
+                    or check back later.
+                </p>
+            }
+            else
+            {
+                <p>No active alerts right now.</p>
+                <p class="mb-0">When authority releases a missing-person alert, it will appear here.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <ol class="pub-alert-rail">
+            @foreach (var alert in Model.Alerts)
+            {
+                <li>
+                    <a class="pub-alert-row"
+                       asp-area="Public"
+                       asp-controller="Cases"
+                       asp-action="Details"
+                       asp-route-id="@alert.CaseId">
+                        <div class="pub-alert-main">
+                            <p class="pub-alert-name">@alert.PatientName</p>
+                            <p class="pub-alert-meta">
+                                @alert.PatientAge · @alert.PatientGender ·
+                                <span class="case-status status-@alert.Status.ToString().ToLowerInvariant()">@alert.Status</span>
+                            </p>
+                            <p class="pub-alert-place">Last seen: @alert.LastSeenLocation</p>
+                            <p class="pub-alert-message">@alert.Message</p>
+                        </div>
+                        <div class="pub-alert-side">
+                            <span class="pub-alert-area">@alert.Area</span>
+                            <time datetime="@alert.SentAt.ToString("o")">@alert.SentAt.ToLocalTime().ToString("g")</time>
+                        </div>
+                    </a>
+                </li>
+            }
+        </ol>
+    }
+
+    <aside class="pub-board-links" aria-label="Other public help">
+        <a asp-area="Public" asp-controller="Reports" asp-action="Create">Report a lost-looking person</a>
+        <a asp-area="Public" asp-controller="Articles" asp-action="Index">Awareness tips</a>
+        <a asp-area="Public" asp-controller="Contacts" asp-action="Index">Emergency numbers</a>
+    </aside>
 </section>

@@ -72,6 +72,25 @@ public class CaseRepository : ICaseRepository
         await _db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task AddSightingAsync(Sighting sighting, CancellationToken cancellationToken = default)
+    {
+        _db.Sightings.Add(sighting);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Sighting>> ListSightingsByReporterAsync(
+        string reporterId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _db.Sightings
+            .AsNoTracking()
+            .Include(s => s.Case!)
+                .ThenInclude(c => c.Patient)
+            .Where(s => s.ReporterId == reporterId)
+            .OrderByDescending(s => s.SeenAt)
+            .ToListAsync(cancellationToken);
+    }
+
     private IQueryable<MissingCase> OpenCasesQuery() =>
         _db.MissingCases.Where(c => c.Status == CaseStatus.Pending || c.Status == CaseStatus.Active);
 }

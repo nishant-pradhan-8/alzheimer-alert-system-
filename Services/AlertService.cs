@@ -243,6 +243,90 @@ public class AlertService : IAlertService
                 : $"Alerts for {subscription.Area} are off.");
     }
 
+    public async Task<SubmitSightingViewModel?> GetSubmitSightingFormAsync(
+        int caseId,
+        string volunteerId,
+        string? profileArea)
+    {
+        var details = await GetVolunteerCaseDetailsAsync(caseId, volunteerId, profileArea);
+        if (details is null)
+        {
+            return null;
+        }
+
+        var nowLocal = DateTime.Now;
+        return new SubmitSightingViewModel
+        {
+            CaseId = details.CaseId,
+            PatientName = details.PatientName,
+            SeenAt = new DateTime(nowLocal.Year, nowLocal.Month, nowLocal.Day, nowLocal.Hour, nowLocal.Minute, 0)
+        };
+    }
+
+    public async Task<SightingResult> SubmitSightingAsync(
+        SubmitSightingViewModel model,
+        string volunteerId,
+        string? profileArea)
+    {
+        var details = await GetVolunteerCaseDetailsAsync(model.CaseId, volunteerId, profileArea);
+        if (details is null)
+        {
+            return new SightingResult(false, "Case not found or not available in your watched areas.");
+        }
+
+        var seenAtUtc = ToUtc(model.SeenAt);
+        if (seenAtUtc > DateTime.UtcNow.AddMinutes(5))
+        {
+            return new SightingResult(false, "Seen time cannot be in the future.");
+        }
+
+        var now = DateTime.UtcNow;
+        var sighting = new Sighting
+        {
+            CaseId = model.CaseId,
+            ReporterId = volunteerId,
+            Location = model.Location.Trim(),
+            Description = model.Description.Trim(),
+            PhotoUrl = NormalizeOptional(model.PhotoUrl),
+            SeenAt = seenAtUtc,
+            Status = SightingStatus.Pending,
+            CreatedAt = now,
+            UpdatedAt = now,
+            CreatedBy = volunteerId,
+            UpdatedBy = volunteerId
+        };
+
+        await _cases.AddSightingAsync(sighting);
+        _logger.LogInformation(
+            "Volunteer {VolunteerId} submitted sighting {SightingId} on case {CaseId}",
+            volunteerId,
+            sighting.Id,
+            model.CaseId);
+
+        return new SightingResult(true, "Sighting submitted. Thank you for helping.", sighting.Id);
+    }
+
+    public async Task<VolunteerSightingHistoryViewModel> ListMySightingsAsync(string volunteerId)
+    {
+        var sightings = await _cases.ListSightingsByReporterAsync(volunteerId);
+        return new VolunteerSightingHistoryViewModel
+        {
+            Sightings = sightings.Select(s => new VolunteerSightingItemViewModel
+            {
+                Id = s.Id,
+                CaseId = s.CaseId,
+                PatientName = s.Case?.Patient?.Name ?? "Unknown",
+                Location = s.Location,
+                Description = s.Description,
+                PhotoUrl = s.PhotoUrl,
+                SeenAt = s.SeenAt,
+                Status = s.Status,
+                CaseIsOpen = s.Case is not null &&
+                             (s.Case.Status == CaseStatus.Pending || s.Case.Status == CaseStatus.Active)
+            }).ToList()
+        };
+    }
+
     private async Task<IReadOnlyList<string>> ResolveWatchAreasAsync(string volunteerId, string? profileArea)
     {
         var subscriptions = await _alerts.ListSubscriptionsAsync(volunteerId);
@@ -286,4 +370,15 @@ public class AlertService : IAlertService
 
     private static string ResolveArea(string? area) =>
         string.IsNullOrWhiteSpace(area) ? AlertAreas.Unspecified : area.Trim();
+
+    private static DateTime ToUtc(DateTime value) =>
+        value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Local).ToUniversalTime()
+        };
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

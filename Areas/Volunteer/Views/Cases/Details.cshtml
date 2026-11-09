@@ -45,10 +45,15 @@
     </dl>
 
     <section class="case-sightings" aria-labelledby="sightings-heading">
-        <h2 id="sightings-heading">Reported sightings</h2>
+        <div class="vol-sightings-head">
+            <h2 id="sightings-heading">Reported sightings</h2>
+            <a class="btn btn-primary btn-sm"
+               asp-action="SubmitSighting"
+               asp-route-id="@Model.CaseId">Submit a sighting</a>
+        </div>
         @if (Model.Sightings.Count == 0)
         {
-            <p class="text-muted mb-0" role="status">No sightings yet. Submission comes in the next volunteer feature.</p>
+            <p class="text-muted mb-0" role="status">No sightings yet. If you see them, submit what you noticed.</p>
         }
         else
         {

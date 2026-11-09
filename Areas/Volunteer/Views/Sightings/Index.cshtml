@@ -1,0 +1,62 @@
+@model alzheimer_alert_system.ViewModels.Volunteer.VolunteerSightingHistoryViewModel
+@{
+    ViewData["Title"] = "My sightings";
+}
+
+<section class="vol-board vol-sightings-history">
+    <header class="vol-board-head">
+        <div>
+            <h1>My sightings</h1>
+            <p>Reports you have submitted. Open a case only while it is still active in your areas.</p>
+        </div>
+        <p class="vol-board-count" aria-live="polite">
+            <span class="vol-board-count-num">@Model.Sightings.Count</span>
+            <span class="vol-board-count-label">@(Model.Sightings.Count == 1 ? "sighting" : "sightings")</span>
+        </p>
+    </header>
+
+    @if (Model.Sightings.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            <p>You have not submitted any sightings yet.</p>
+            <a class="btn btn-outline-primary" asp-area="Volunteer" asp-controller="Home" asp-action="Index">Browse alerts</a>
+        </div>
+    }
+    else
+    {
+        <ul class="vol-history-rail">
+            @foreach (var item in Model.Sightings)
+            {
+                <li>
+                    <div class="vol-history-main">
+                        <div class="sighting-head">
+                            <span class="case-status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
+                            <time datetime="@item.SeenAt.ToString("o")">Seen @item.SeenAt.ToLocalTime().ToString("g")</time>
+                        </div>
+                        <p class="vol-alert-name">@item.PatientName</p>
+                        <p class="sighting-place">@item.Location</p>
+                        <p class="sighting-body">@item.Description</p>
+                        @if (!string.IsNullOrWhiteSpace(item.PhotoUrl))
+                        {
+                            <p class="sighting-photo"><code class="photo-path">@item.PhotoUrl</code></p>
+                        }
+                    </div>
+                    <div class="vol-history-side">
+                        @if (item.CaseIsOpen)
+                        {
+                            <a class="btn btn-outline-primary btn-sm"
+                               asp-area="Volunteer"
+                               asp-controller="Cases"
+                               asp-action="Details"
+                               asp-route-id="@item.CaseId">View case</a>
+                        }
+                        else
+                        {
+                            <span class="vol-history-closed">Case closed</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

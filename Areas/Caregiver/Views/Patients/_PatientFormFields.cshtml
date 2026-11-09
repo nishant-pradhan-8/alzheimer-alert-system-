@@ -1,0 +1,51 @@
+@model alzheimer_alert_system.ViewModels.Patients.PatientFormViewModel
+@using alzheimer_alert_system.Models
+
+<div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" autocomplete="name" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-4">
+        <label asp-for="Age" class="form-label"></label>
+        <input asp-for="Age" class="form-control" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+    <div class="col-sm-8">
+        <label asp-for="Gender" class="form-label"></label>
+        <select asp-for="Gender" class="form-select" asp-items="Html.GetEnumSelectList<Gender>()"></select>
+        <span asp-validation-for="Gender" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="EmergencyContact" class="form-label"></label>
+    <input asp-for="EmergencyContact" class="form-control" />
+    <span asp-validation-for="EmergencyContact" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="FamiliarPlaces" class="form-label"></label>
+    <textarea asp-for="FamiliarPlaces" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="FamiliarPlaces" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="MedicalNotes" class="form-label"></label>
+    <textarea asp-for="MedicalNotes" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="MedicalNotes" class="text-danger"></span>
+</div>
+
+<div class="photo-fields mb-3">
+    <label asp-for="PhotoUrl" class="form-label"></label>
+    <input asp-for="PhotoUrl" class="form-control" placeholder="/demo/patients/example.jpg" />
+    <span asp-validation-for="PhotoUrl" class="text-danger"></span>
+
+    <label asp-for="PhotoFile" class="form-label mt-3"></label>
+    <input asp-for="PhotoFile" class="form-control" type="file" accept="image/*" />
+    <p class="form-hint">Choosing a file stores a demo path only. Real uploads come later.</p>
+</div>

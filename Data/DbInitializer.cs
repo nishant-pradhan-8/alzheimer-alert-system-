@@ -42,10 +42,11 @@ public static class DbInitializer
                 role: AppRoles.Authority);
         }
 
+        ApplicationUser? caregiver = null;
         var caregiverPassword = config["Seed:CaregiverPassword"];
         if (!string.IsNullOrWhiteSpace(caregiverPassword))
         {
-            await EnsureUserAsync(
+            caregiver = await EnsureUserAsync(
                 userManager,
                 logger,
                 email: config["Seed:CaregiverEmail"] ?? "caregiver@safereturn.local",
@@ -67,9 +68,61 @@ public static class DbInitializer
                 password: volunteerPassword,
                 role: AppRoles.Volunteer);
         }
+
+        if (caregiver is not null)
+        {
+            await SeedPatientsAsync(db, caregiver.Id, logger);
+        }
     }
 
-    private static async Task EnsureUserAsync(
+    private static async Task SeedPatientsAsync(ApplicationDbContext db, string caregiverId, ILogger logger)
+    {
+        if (await db.Patients.AnyAsync(p => p.CaregiverId == caregiverId))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var patients = new[]
+        {
+            new Patient
+            {
+                CaregiverId = caregiverId,
+                Name = "Hari Bahadur Thapa",
+                Age = 72,
+                Gender = Gender.Male,
+                PhotoUrl = "/demo/patients/seed-hari.jpg",
+                MedicalNotes = "Early-stage Alzheimer's. Takes donepezil in the morning.",
+                FamiliarPlaces = "Pashupatinath temple, local tea shop near Baneshwor",
+                EmergencyContact = "Sita Thapa — 9800000001",
+                CreatedAt = now,
+                UpdatedAt = now,
+                CreatedBy = caregiverId,
+                UpdatedBy = caregiverId
+            },
+            new Patient
+            {
+                CaregiverId = caregiverId,
+                Name = "Kamala Devi Shrestha",
+                Age = 68,
+                Gender = Gender.Female,
+                PhotoUrl = "/demo/patients/seed-kamala.jpg",
+                MedicalNotes = "Gets disoriented near busy roads. Wears a silver bracelet.",
+                FamiliarPlaces = "Patan Durbar Square, neighborhood park",
+                EmergencyContact = "Ramesh Shrestha — 9800000002",
+                CreatedAt = now,
+                UpdatedAt = now,
+                CreatedBy = caregiverId,
+                UpdatedBy = caregiverId
+            }
+        };
+
+        db.Patients.AddRange(patients);
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded {Count} sample patients for caregiver {CaregiverId}", patients.Length, caregiverId);
+    }
+
+    private static async Task<ApplicationUser?> EnsureUserAsync(
         UserManager<ApplicationUser> userManager,
         ILogger logger,
         string email,
@@ -81,7 +134,7 @@ public static class DbInitializer
         var existing = await userManager.FindByEmailAsync(email);
         if (existing is not null)
         {
-            return;
+            return existing;
         }
 
         var user = new ApplicationUser
@@ -100,10 +153,11 @@ public static class DbInitializer
                 "Failed to seed user {Email}: {Errors}",
                 email,
                 string.Join("; ", result.Errors.Select(e => e.Description)));
-            return;
+            return null;
         }
 
         await userManager.AddToRoleAsync(user, role);
         logger.LogInformation("Seeded {Role} user {Email}", role, email);
+        return user;
     }
 }

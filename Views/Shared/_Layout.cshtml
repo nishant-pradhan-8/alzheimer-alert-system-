@@ -32,6 +32,9 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="Caregiver" asp-controller="Home" asp-action="Index">Caregiver</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Caregiver" asp-controller="Patients" asp-action="Index">Patients</a>
+                            </li>
                         }
                         @if (User.IsInRole(AppRoles.Volunteer))
                         {

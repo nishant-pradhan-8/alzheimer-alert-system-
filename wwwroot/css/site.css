@@ -202,3 +202,208 @@ a:hover {
     transform: none;
   }
 }
+
+.care-dash,
+.patient-page,
+.patient-sheet,
+.patient-form-shell {
+  margin: 1.75rem 0 2.5rem;
+}
+
+.care-dash-head,
+.patient-page-head,
+.patient-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.care-dash-head h1,
+.patient-page-head h1,
+.patient-sheet-head h1,
+.patient-form-shell h1 {
+  margin-bottom: 0.35rem;
+}
+
+.care-dash-head p,
+.patient-page-head p,
+.patient-form-shell .lede,
+.sheet-summary {
+  color: var(--sr-mute);
+  margin-bottom: 0;
+  max-width: 36rem;
+}
+
+.care-dash-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .care-dash-grid {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+.care-panel,
+.patient-form-shell,
+.patient-sheet {
+  background: var(--sr-paper);
+  border: 1px solid var(--sr-line);
+  border-radius: calc(var(--sr-radius) + 0.15rem);
+  padding: 1.5rem;
+}
+
+.care-panel-muted {
+  background: transparent;
+  border-style: dashed;
+}
+
+.care-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.care-panel-head h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.patient-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.patient-roster li + li {
+  border-top: 1px solid var(--sr-line);
+}
+
+.patient-roster a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.85rem 0.15rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.patient-roster a:hover .patient-name {
+  color: var(--sr-teal-deep);
+}
+
+.patient-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.patient-meta,
+.patient-photo-path {
+  color: var(--sr-mute);
+  font-size: 0.92rem;
+}
+
+.patient-photo-path,
+.photo-path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.empty-invite {
+  color: var(--sr-mute);
+}
+
+.empty-invite p {
+  margin-bottom: 0.85rem;
+}
+
+.empty-invite-wide {
+  background: var(--sr-paper);
+  border: 1px dashed var(--sr-line);
+  border-radius: calc(var(--sr-radius) + 0.15rem);
+  padding: 1.5rem;
+}
+
+.sheet-kicker {
+  color: var(--sr-signal);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.profile-facts {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.profile-facts > div {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--sr-line);
+}
+
+.profile-facts dt {
+  font-size: 0.85rem;
+  color: var(--sr-mute);
+  margin-bottom: 0.2rem;
+}
+
+.profile-facts dd {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.profile-facts.compact {
+  margin-bottom: 1.25rem;
+}
+
+.sheet-back {
+  margin: 1.5rem 0 0;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.form-hint {
+  color: var(--sr-mute);
+  font-size: 0.9rem;
+  margin: 0.4rem 0 0;
+}
+
+.danger-shell h1 {
+  color: #8a1f1f;
+}
+
+.btn-outline-danger {
+  border-radius: var(--sr-radius);
+  font-weight: 600;
+}
+
+.btn-danger {
+  border-radius: var(--sr-radius);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .care-dash-head,
+  .patient-page-head,
+  .patient-sheet-head {
+    animation: rise 0.55s ease-out both;
+  }
+}

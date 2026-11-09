@@ -1,0 +1,54 @@
+@model alzheimer_alert_system.ViewModels.Patients.PatientDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<article class="patient-sheet">
+    <header class="patient-sheet-head">
+        <div>
+            <p class="sheet-kicker">Patient profile</p>
+            <h1>@Model.Name</h1>
+            <p class="sheet-summary">@Model.Age years · @Model.Gender</p>
+        </div>
+        <div class="sheet-actions">
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+        </div>
+    </header>
+
+    <dl class="profile-facts">
+        <div>
+            <dt>Photo</dt>
+            <dd>
+                @if (string.IsNullOrWhiteSpace(Model.PhotoUrl))
+                {
+                    <span class="text-muted">No photo yet</span>
+                }
+                else
+                {
+                    <code class="photo-path">@Model.PhotoUrl</code>
+                }
+            </dd>
+        </div>
+        <div>
+            <dt>Emergency contact</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.EmergencyContact) ? "—" : Model.EmergencyContact)</dd>
+        </div>
+        <div>
+            <dt>Familiar places</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.FamiliarPlaces) ? "—" : Model.FamiliarPlaces)</dd>
+        </div>
+        <div>
+            <dt>Medical notes</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.MedicalNotes) ? "—" : Model.MedicalNotes)</dd>
+        </div>
+        <div>
+            <dt>Last updated</dt>
+            <dd>@Model.UpdatedAt.ToLocalTime().ToString("g")</dd>
+        </div>
+    </dl>
+
+    <p class="sheet-back">
+        <a asp-action="Index">Back to patients</a>
+    </p>
+</article>

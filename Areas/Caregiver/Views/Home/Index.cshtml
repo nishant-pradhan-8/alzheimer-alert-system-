@@ -1,9 +1,52 @@
+@model alzheimer_alert_system.ViewModels.Caregiver.CaregiverDashboardViewModel
 @{
     ViewData["Title"] = "Caregiver home";
 }
 
-<section class="area-panel">
-    <p class="eyebrow-note">Caregiver</p>
-    <h1>Your patients and cases will live here.</h1>
-    <p class="text-muted mb-0">Patient profiles and missing-person reports come in the next features.</p>
+<section class="care-dash">
+    <header class="care-dash-head">
+        <h1>People in your care</h1>
+        <p>Keep profiles ready so a missing report can start from known details.</p>
+        <a class="btn btn-primary" asp-area="Caregiver" asp-controller="Patients" asp-action="Create">Add patient</a>
+    </header>
+
+    <div class="care-dash-grid">
+        <section class="care-panel" aria-labelledby="patients-heading">
+            <div class="care-panel-head">
+                <h2 id="patients-heading">My patients</h2>
+                <a asp-area="Caregiver" asp-controller="Patients" asp-action="Index">View all</a>
+            </div>
+
+            @if (Model.Patients.Count == 0)
+            {
+                <div class="empty-invite" role="status">
+                    <p>No patient profiles yet.</p>
+                    <a class="btn btn-outline-primary" asp-area="Caregiver" asp-controller="Patients" asp-action="Create">Add your first patient</a>
+                </div>
+            }
+            else
+            {
+                <ul class="patient-roster">
+                    @foreach (var patient in Model.Patients.Take(5))
+                    {
+                        <li>
+                            <a asp-area="Caregiver" asp-controller="Patients" asp-action="Details" asp-route-id="@patient.Id">
+                                <span class="patient-name">@patient.Name</span>
+                                <span class="patient-meta">@patient.Age · @patient.Gender</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="care-panel care-panel-muted" aria-labelledby="cases-heading">
+            <div class="care-panel-head">
+                <h2 id="cases-heading">Active cases</h2>
+            </div>
+            <div class="empty-invite" role="status">
+                <p>Missing-person cases will appear here after you file a report.</p>
+            </div>
+        </section>
+    </div>
 </section>

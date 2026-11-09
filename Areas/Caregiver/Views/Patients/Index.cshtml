@@ -1,0 +1,40 @@
+@model alzheimer_alert_system.ViewModels.Patients.PatientIndexViewModel
+@{
+    ViewData["Title"] = "Patients";
+}
+
+<section class="patient-page">
+    <header class="patient-page-head">
+        <div>
+            <h1>Patients</h1>
+            <p>Profiles you can use when someone goes missing.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">Add patient</a>
+    </header>
+
+    @if (Model.Patients.Count == 0)
+    {
+        <div class="empty-invite empty-invite-wide" role="status">
+            <p>No patients yet. Add a profile with name, photo, and familiar places.</p>
+            <a class="btn btn-outline-primary" asp-action="Create">Add patient</a>
+        </div>
+    }
+    else
+    {
+        <ul class="patient-roster patient-roster-full">
+            @foreach (var patient in Model.Patients)
+            {
+                <li>
+                    <a asp-action="Details" asp-route-id="@patient.Id">
+                        <span class="patient-name">@patient.Name</span>
+                        <span class="patient-meta">@patient.Age · @patient.Gender</span>
+                        @if (!string.IsNullOrWhiteSpace(patient.PhotoUrl))
+                        {
+                            <span class="patient-photo-path">@patient.PhotoUrl</span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

@@ -1,0 +1,28 @@
+@model alzheimer_alert_system.ViewModels.Patients.PatientDetailsViewModel
+@{
+    ViewData["Title"] = "Delete patient";
+}
+
+<section class="patient-form-shell danger-shell">
+    <h1>Delete @Model.Name?</h1>
+    <p class="lede">This removes the patient profile. You cannot undo this.</p>
+
+    <dl class="profile-facts compact">
+        <div>
+            <dt>Age</dt>
+            <dd>@Model.Age</dd>
+        </div>
+        <div>
+            <dt>Gender</dt>
+            <dd>@Model.Gender</dd>
+        </div>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Delete patient</button>
+            <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">Keep profile</a>
+        </div>
+    </form>
+</section>

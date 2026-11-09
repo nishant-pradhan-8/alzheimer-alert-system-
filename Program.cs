@@ -1,5 +1,6 @@
 using alzheimer_alert_system.Data;
 using alzheimer_alert_system.Models;
+using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

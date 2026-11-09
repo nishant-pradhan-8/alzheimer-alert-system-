@@ -32,4 +32,7 @@ public class MissingCase
     public string UpdatedBy { get; set; } = string.Empty;
 
     public ICollection<CaseUpdate> Updates { get; set; } = new List<CaseUpdate>();
+
+    public ICollection<Sighting> Sightings { get; set; } = new List<Sighting>();
 }
+

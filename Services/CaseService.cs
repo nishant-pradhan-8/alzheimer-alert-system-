@@ -45,6 +45,18 @@ public class CaseService : ICaseService
             Clothing = missingCase.Clothing,
             CreatedAt = missingCase.CreatedAt,
             CanMarkFound = missingCase.Status is CaseStatus.Pending or CaseStatus.Active,
+            Sightings = missingCase.Sightings
+                .OrderByDescending(s => s.SeenAt)
+                .Select(s => new SightingItemViewModel
+                {
+                    Id = s.Id,
+                    Location = s.Location,
+                    Description = s.Description,
+                    PhotoUrl = s.PhotoUrl,
+                    SeenAt = s.SeenAt,
+                    Status = s.Status
+                })
+                .ToList(),
             Timeline = missingCase.Updates
                 .OrderBy(u => u.CreatedAt)
                 .Select(u => new CaseUpdateItemViewModel
@@ -166,6 +178,38 @@ public class CaseService : ICaseService
 
         _logger.LogInformation("Caregiver {CaregiverId} marked case {CaseId} found", caregiverId, id);
         return new CaseResult(true, "Case marked as found.", missingCase.Id);
+    }
+
+    public async Task<CaseResult> RespondToSightingAsync(SightingResponseViewModel model, string caregiverId)
+    {
+        var missingCase = await GetOwnedAsync(model.CaseId, caregiverId);
+        if (missingCase is null)
+        {
+            return new CaseResult(false, "Case not found.");
+        }
+
+        var sighting = await _cases.GetSightingByIdAsync(model.SightingId);
+        if (sighting is null || sighting.CaseId != model.CaseId)
+        {
+            return new CaseResult(false, "Sighting not found on this case.");
+        }
+
+        var message = model.Message.Trim();
+        await _cases.AddUpdateAsync(new CaseUpdate
+        {
+            CaseId = missingCase.Id,
+            Message = $"Response to sighting: {message}",
+            CreatedBy = caregiverId,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        _logger.LogInformation(
+            "Caregiver {CaregiverId} responded to sighting {SightingId} on case {CaseId}",
+            caregiverId,
+            model.SightingId,
+            model.CaseId);
+
+        return new CaseResult(true, "Response added to the case timeline.", missingCase.Id);
     }
 
     public Task<bool> HasOpenCaseForPatientAsync(int patientId) =>

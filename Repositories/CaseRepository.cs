@@ -30,8 +30,15 @@ public class CaseRepository : ICaseRepository
         return _db.MissingCases
             .Include(c => c.Patient)
             .Include(c => c.Updates.OrderBy(u => u.CreatedAt))
+            .Include(c => c.Sightings.OrderByDescending(s => s.SeenAt))
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
+
+    public Task<Sighting?> GetSightingByIdAsync(int sightingId, CancellationToken cancellationToken = default)
+    {
+        return _db.Sightings.FirstOrDefaultAsync(s => s.Id == sightingId, cancellationToken);
+    }
+
 
     public Task<MissingCase?> GetOpenByPatientIdAsync(int patientId, CancellationToken cancellationToken = default)
     {

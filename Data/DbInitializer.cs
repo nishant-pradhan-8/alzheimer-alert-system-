@@ -56,10 +56,11 @@ public static class DbInitializer
                 role: AppRoles.Caregiver);
         }
 
+        ApplicationUser? volunteer = null;
         var volunteerPassword = config["Seed:VolunteerPassword"];
         if (!string.IsNullOrWhiteSpace(volunteerPassword))
         {
-            await EnsureUserAsync(
+            volunteer = await EnsureUserAsync(
                 userManager,
                 logger,
                 email: config["Seed:VolunteerEmail"] ?? "volunteer@safereturn.local",
@@ -72,6 +73,7 @@ public static class DbInitializer
         if (caregiver is not null)
         {
             await SeedPatientsAsync(db, caregiver.Id, logger);
+            await SeedDemoSightingsAsync(db, caregiver.Id, volunteer?.Id, logger);
         }
     }
 
@@ -120,6 +122,99 @@ public static class DbInitializer
         db.Patients.AddRange(patients);
         await db.SaveChangesAsync();
         logger.LogInformation("Seeded {Count} sample patients for caregiver {CaregiverId}", patients.Length, caregiverId);
+    }
+
+    private static async Task SeedDemoSightingsAsync(
+        ApplicationDbContext db,
+        string caregiverId,
+        string? volunteerId,
+        ILogger logger)
+    {
+        if (await db.Sightings.AnyAsync())
+        {
+            return;
+        }
+
+        var openCase = await db.MissingCases
+            .Include(c => c.Patient)
+            .Where(c =>
+                c.Patient!.CaregiverId == caregiverId &&
+                (c.Status == CaseStatus.Pending || c.Status == CaseStatus.Active))
+            .OrderByDescending(c => c.CreatedAt)
+            .FirstOrDefaultAsync();
+
+        if (openCase is null)
+        {
+            var patient = await db.Patients
+                .Where(p => p.CaregiverId == caregiverId)
+                .OrderBy(p => p.Id)
+                .FirstOrDefaultAsync();
+            if (patient is null)
+            {
+                return;
+            }
+
+            var now = DateTime.UtcNow;
+            openCase = new MissingCase
+            {
+                PatientId = patient.Id,
+                LastSeenLocation = "Near Baneshwor chowk",
+                LastSeenTime = now.AddHours(-6),
+                Clothing = "Grey sweater, brown trousers",
+                Status = CaseStatus.Pending,
+                CreatedAt = now,
+                UpdatedAt = now,
+                CreatedBy = caregiverId,
+                UpdatedBy = caregiverId,
+                Updates =
+                [
+                    new CaseUpdate
+                    {
+                        Message = "Reported missing near Baneshwor chowk.",
+                        CreatedBy = caregiverId,
+                        CreatedAt = now
+                    }
+                ]
+            };
+            db.MissingCases.Add(openCase);
+            await db.SaveChangesAsync();
+            logger.LogInformation("Seeded demo pending case {CaseId} for sighting samples", openCase.Id);
+        }
+
+        var seenAt = DateTime.UtcNow.AddHours(-2);
+        var createdBy = volunteerId ?? "seed-demo";
+        db.Sightings.AddRange(
+            new Sighting
+            {
+                CaseId = openCase.Id,
+                ReporterId = volunteerId,
+                Location = "Tea shop near Old Baneshwor",
+                Description = "Elderly man matching the description sat alone for a few minutes, then walked toward the temple road.",
+                PhotoUrl = "/demo/sightings/seed-1.jpg",
+                SeenAt = seenAt,
+                Status = SightingStatus.Pending,
+                CreatedAt = seenAt,
+                UpdatedAt = seenAt,
+                CreatedBy = createdBy,
+                UpdatedBy = createdBy
+            },
+            new Sighting
+            {
+                CaseId = openCase.Id,
+                ReporterId = null,
+                Location = "Bus stop on Tinkune road",
+                Description = "Passerby said someone asked for directions to Pashupatinath and seemed confused.",
+                PhotoUrl = null,
+                SeenAt = seenAt.AddMinutes(-40),
+                Status = SightingStatus.Pending,
+                CreatedAt = seenAt.AddMinutes(-35),
+                UpdatedAt = seenAt.AddMinutes(-35),
+                CreatedBy = "seed-demo",
+                UpdatedBy = "seed-demo"
+            });
+
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded 2 demo sightings on case {CaseId}", openCase.Id);
     }
 
     private static async Task<ApplicationUser?> EnsureUserAsync(

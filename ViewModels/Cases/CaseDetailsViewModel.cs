@@ -22,5 +22,8 @@ public class CaseDetailsViewModel
 
     public bool CanMarkFound { get; set; }
 
+    public IReadOnlyList<SightingItemViewModel> Sightings { get; set; } = [];
+
     public IReadOnlyList<CaseUpdateItemViewModel> Timeline { get; set; } = [];
 }
+

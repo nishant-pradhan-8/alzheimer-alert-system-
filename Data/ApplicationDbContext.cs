@@ -17,6 +17,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<CaseUpdate> CaseUpdates => Set<CaseUpdate>();
 
+    public DbSet<Sighting> Sightings => Set<Sighting>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -79,5 +81,30 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasForeignKey(u => u.CaseId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        builder.Entity<Sighting>(entity =>
+        {
+            entity.ToTable("Sightings");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Location).IsRequired().HasMaxLength(300);
+            entity.Property(s => s.Description).IsRequired().HasMaxLength(2000);
+            entity.Property(s => s.PhotoUrl).HasMaxLength(500);
+            entity.Property(s => s.ReporterId).HasMaxLength(450);
+            entity.Property(s => s.CreatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(s => s.UpdatedBy).IsRequired().HasMaxLength(450);
+            entity.Property(s => s.Status).HasConversion<string>().HasMaxLength(32);
+            entity.HasIndex(s => s.CaseId);
+
+            entity.HasOne(s => s.Case)
+                .WithMany(c => c.Sightings)
+                .HasForeignKey(s => s.CaseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Reporter)
+                .WithMany()
+                .HasForeignKey(s => s.ReporterId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
     }
 }
+

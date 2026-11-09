@@ -99,6 +99,23 @@ public class CasesController : Controller
         return RedirectToAction(nameof(Details), new { id = result.CaseId });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RespondToSighting(SightingResponseViewModel model)
+    {
+        var caregiverId = RequireUserId();
+
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "Enter a short response before sending.";
+            return RedirectToAction(nameof(Details), new { id = model.CaseId });
+        }
+
+        var result = await _cases.RespondToSightingAsync(model, caregiverId);
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+        return RedirectToAction(nameof(Details), new { id = model.CaseId });
+    }
+
     private string RequireUserId()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

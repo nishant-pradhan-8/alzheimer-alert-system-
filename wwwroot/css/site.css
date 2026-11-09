@@ -476,15 +476,78 @@ a:hover {
   display: inline;
 }
 
+.case-sightings,
 .case-timeline {
   margin-top: 1.75rem;
   padding-top: 0.5rem;
 }
 
+.case-sightings h2,
 .case-timeline h2 {
   font-size: 1.35rem;
   margin-bottom: 1rem;
 }
+
+.sighting-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sighting-list > li {
+  padding: 1rem 0 1.15rem;
+  border-top: 1px solid var(--sr-line);
+}
+
+.sighting-list > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sighting-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+
+.sighting-head time {
+  color: var(--sr-mute);
+  font-size: 0.85rem;
+}
+
+.sighting-place {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: 0 0 0.35rem;
+}
+
+.sighting-body,
+.sighting-photo {
+  color: var(--sr-mute);
+  margin: 0 0 0.65rem;
+  max-width: 40rem;
+  line-height: 1.5;
+}
+
+.sighting-respond {
+  max-width: 36rem;
+}
+
+.sighting-respond .form-label {
+  font-size: 0.9rem;
+  color: var(--sr-mute);
+}
+
+.case-status.status-verified {
+  color: var(--sr-teal-deep);
+}
+
+.case-status.status-rejected {
+  color: #8a1f1f;
+}
+
 
 .timeline-rail {
   list-style: none;

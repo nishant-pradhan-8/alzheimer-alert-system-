@@ -17,4 +17,7 @@ public interface ICaseRepository
     Task UpdateAsync(MissingCase missingCase, CancellationToken cancellationToken = default);
 
     Task AddUpdateAsync(CaseUpdate update, CancellationToken cancellationToken = default);
+
+    Task<Sighting?> GetSightingByIdAsync(int sightingId, CancellationToken cancellationToken = default);
 }
+

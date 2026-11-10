@@ -1,0 +1,9 @@
+@model string?
+@if (string.IsNullOrWhiteSpace(Model))
+{
+    <span class="text-muted">No photo</span>
+}
+else
+{
+    <img src="@Model" alt="Photo" class="entity-photo" />
+}

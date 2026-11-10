@@ -62,13 +62,10 @@
             <dt>Medical notes</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.MedicalNotes) ? "—" : Model.MedicalNotes)</dd>
         </div>
-        @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
-        {
-            <div>
-                <dt>Photo reference</dt>
-                <dd><code class="photo-path">@Model.PhotoUrl</code></dd>
-            </div>
-        }
+        <div>
+            <dt>Photo</dt>
+            <dd><partial name="_Photo" model="Model.PhotoUrl" /></dd>
+        </div>
     </dl>
 
     <section class="case-sightings" aria-labelledby="sightings-heading">
@@ -95,7 +92,9 @@
                         <p class="sighting-body">@sighting.Description</p>
                         @if (!string.IsNullOrWhiteSpace(sighting.PhotoUrl))
                         {
-                            <p class="sighting-photo"><code class="photo-path">@sighting.PhotoUrl</code></p>
+                            <p class="sighting-photo">
+                                <partial name="_Photo" model="sighting.PhotoUrl" />
+                            </p>
                         }
                     </li>
                 }

@@ -16,7 +16,9 @@ public interface ICaseService
 
     Task<CaseResult> MarkFoundAsync(int id, string caregiverId);
 
-    Task<CaseResult> RespondToSightingAsync(SightingResponseViewModel model, string caregiverId);
+    Task<CaseResult> VerifySightingAsync(int caseId, int sightingId, string caregiverId);
+
+    Task<CaseResult> RejectSightingAsync(RejectSightingViewModel model, string caregiverId);
 
     Task<bool> HasOpenCaseForPatientAsync(int patientId);
 }

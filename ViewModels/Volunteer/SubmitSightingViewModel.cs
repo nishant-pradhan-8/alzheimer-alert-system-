@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace alzheimer_alert_system.ViewModels.Volunteer;
 
@@ -18,9 +19,8 @@ public class SubmitSightingViewModel
     [Display(Name = "What you saw")]
     public string Description { get; set; } = string.Empty;
 
-    [MaxLength(500)]
-    [Display(Name = "Photo path (optional)")]
-    public string? PhotoUrl { get; set; }
+    [Display(Name = "Photo (optional)")]
+    public IFormFile? PhotoFile { get; set; }
 
     [Required]
     [Display(Name = "Seen at")]

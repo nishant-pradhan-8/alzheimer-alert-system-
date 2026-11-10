@@ -12,6 +12,8 @@ public interface ICaseRepository
 
     Task<bool> HasOpenCaseForPatientAsync(int patientId, CancellationToken cancellationToken = default);
 
+    Task<bool> HasAnyCaseForPatientAsync(int patientId, CancellationToken cancellationToken = default);
+
     Task AddAsync(MissingCase missingCase, CancellationToken cancellationToken = default);
 
     Task UpdateAsync(MissingCase missingCase, CancellationToken cancellationToken = default);

@@ -30,7 +30,7 @@
                         <span class="patient-meta">@patient.Age · @patient.Gender</span>
                         @if (!string.IsNullOrWhiteSpace(patient.PhotoUrl))
                         {
-                            <span class="patient-photo-path">@patient.PhotoUrl</span>
+                            <partial name="_Photo" model="patient.PhotoUrl" />
                         }
                     </a>
                 </li>

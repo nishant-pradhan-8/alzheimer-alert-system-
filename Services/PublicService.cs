@@ -1,3 +1,4 @@
+using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.ViewModels.Cases;
@@ -11,6 +12,7 @@ public class PublicService : IPublicService
     private readonly ICaseRepository _cases;
     private readonly IFoundReportRepository _foundReports;
     private readonly IArticleRepository _articles;
+    private readonly IFileStorage _files;
     private readonly ILogger<PublicService> _logger;
 
     public PublicService(
@@ -18,12 +20,14 @@ public class PublicService : IPublicService
         ICaseRepository cases,
         IFoundReportRepository foundReports,
         IArticleRepository articles,
+        IFileStorage files,
         ILogger<PublicService> logger)
     {
         _alerts = alerts;
         _cases = cases;
         _foundReports = foundReports;
         _articles = articles;
+        _files = files;
         _logger = logger;
     }
 
@@ -69,6 +73,7 @@ public class PublicService : IPublicService
             Clothing = missingCase.Clothing,
             CreatedAt = missingCase.CreatedAt,
             Timeline = missingCase.Updates
+                .Where(u => SightingWorkflow.IsPublicSafeTimelineMessage(u.Message))
                 .OrderBy(u => u.CreatedAt)
                 .Select(u => new CaseUpdateItemViewModel
                 {
@@ -76,7 +81,9 @@ public class PublicService : IPublicService
                     CreatedAt = u.CreatedAt
                 })
                 .ToList(),
+            // shortcut: only verified tips are public; pending stays with caregiver/authority/volunteer
             Sightings = missingCase.Sightings
+                .Where(s => s.Status == SightingStatus.Verified)
                 .OrderByDescending(s => s.SeenAt)
                 .Select(s => new SightingItemViewModel
                 {
@@ -122,6 +129,18 @@ public class PublicService : IPublicService
             return new PublicActionResult(false, "Seen time cannot be in the future.");
         }
 
+        string? photoUrl = null;
+        if (model.PhotoFile is { Length: > 0 })
+        {
+            var saved = await _files.SaveAsync(model.PhotoFile, "sightings");
+            if (!saved.Succeeded)
+            {
+                return new PublicActionResult(false, saved.Error!);
+            }
+
+            photoUrl = saved.Url;
+        }
+
         var now = DateTime.UtcNow;
         var sighting = new Sighting
         {
@@ -129,7 +148,7 @@ public class PublicService : IPublicService
             ReporterId = null,
             Location = model.Location.Trim(),
             Description = model.Description.Trim(),
-            PhotoUrl = NormalizeOptional(model.PhotoUrl),
+            PhotoUrl = photoUrl,
             SeenAt = seenAtUtc,
             Status = SightingStatus.Pending,
             CreatedAt = now,
@@ -139,6 +158,13 @@ public class PublicService : IPublicService
         };
 
         await _cases.AddSightingAsync(sighting);
+        await _cases.AddUpdateAsync(
+            SightingWorkflow.CreateUnverifiedTimelineEntry(
+                model.CaseId,
+                sighting.Location,
+                PublicActors.Anonymous,
+                now));
+
         _logger.LogInformation(
             "Anonymous public sighting {SightingId} submitted on case {CaseId}",
             sighting.Id,
@@ -146,12 +172,24 @@ public class PublicService : IPublicService
 
         return new PublicActionResult(
             true,
-            "Thank you. Your sighting was sent for review.",
+            "Thank you. Your sighting was posted as unverified for review.",
             sighting.Id);
     }
 
     public async Task<PublicActionResult> SubmitFoundReportAsync(PublicFoundReportViewModel model)
     {
+        string? photoUrl = null;
+        if (model.PhotoFile is { Length: > 0 })
+        {
+            var saved = await _files.SaveAsync(model.PhotoFile, "reports");
+            if (!saved.Succeeded)
+            {
+                return new PublicActionResult(false, saved.Error!);
+            }
+
+            photoUrl = saved.Url;
+        }
+
         var now = DateTime.UtcNow;
         var report = new FoundReport
         {
@@ -160,7 +198,7 @@ public class PublicService : IPublicService
             ContactPhone = NormalizeOptional(model.ContactPhone),
             Location = model.Location.Trim(),
             Description = model.Description.Trim(),
-            PhotoUrl = NormalizeOptional(model.PhotoUrl),
+            PhotoUrl = photoUrl,
             Status = FoundReportStatus.Pending,
             CreatedAt = now,
             UpdatedAt = now,

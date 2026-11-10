@@ -38,7 +38,9 @@
                         <p class="sighting-body">@item.Description</p>
                         @if (!string.IsNullOrWhiteSpace(item.PhotoUrl))
                         {
-                            <p class="sighting-photo"><code class="photo-path">@item.PhotoUrl</code></p>
+                            <p class="sighting-photo">
+                                <partial name="_Photo" model="item.PhotoUrl" />
+                            </p>
                         }
                     </div>
                     <div class="vol-history-side">

@@ -1,3 +1,4 @@
+using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.ViewModels.Cases;
@@ -9,15 +10,18 @@ public class AlertService : IAlertService
 {
     private readonly IAlertRepository _alerts;
     private readonly ICaseRepository _cases;
+    private readonly IFileStorage _files;
     private readonly ILogger<AlertService> _logger;
 
     public AlertService(
         IAlertRepository alerts,
         ICaseRepository cases,
+        IFileStorage files,
         ILogger<AlertService> logger)
     {
         _alerts = alerts;
         _cases = cases;
+        _files = files;
         _logger = logger;
     }
 
@@ -274,6 +278,18 @@ public class AlertService : IAlertService
             return new SightingResult(false, "Seen time cannot be in the future.");
         }
 
+        string? photoUrl = null;
+        if (model.PhotoFile is { Length: > 0 })
+        {
+            var saved = await _files.SaveAsync(model.PhotoFile, "sightings");
+            if (!saved.Succeeded)
+            {
+                return new SightingResult(false, saved.Error!);
+            }
+
+            photoUrl = saved.Url;
+        }
+
         var now = DateTime.UtcNow;
         var sighting = new Sighting
         {
@@ -281,7 +297,7 @@ public class AlertService : IAlertService
             ReporterId = volunteerId,
             Location = model.Location.Trim(),
             Description = model.Description.Trim(),
-            PhotoUrl = NormalizeOptional(model.PhotoUrl),
+            PhotoUrl = photoUrl,
             SeenAt = seenAtUtc,
             Status = SightingStatus.Pending,
             CreatedAt = now,
@@ -291,13 +307,23 @@ public class AlertService : IAlertService
         };
 
         await _cases.AddSightingAsync(sighting);
+        await _cases.AddUpdateAsync(
+            SightingWorkflow.CreateUnverifiedTimelineEntry(
+                model.CaseId,
+                sighting.Location,
+                volunteerId,
+                now));
+
         _logger.LogInformation(
             "Volunteer {VolunteerId} submitted sighting {SightingId} on case {CaseId}",
             volunteerId,
             sighting.Id,
             model.CaseId);
 
-        return new SightingResult(true, "Sighting submitted. Thank you for helping.", sighting.Id);
+        return new SightingResult(
+            true,
+            "Sighting posted as unverified. Thank you for helping.",
+            sighting.Id);
     }
 
     public async Task<VolunteerSightingHistoryViewModel> ListMySightingsAsync(string volunteerId)

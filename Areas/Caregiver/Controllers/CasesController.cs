@@ -101,17 +101,24 @@ public class CasesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RespondToSighting(SightingResponseViewModel model)
+    public async Task<IActionResult> VerifySighting(int caseId, int sightingId)
     {
-        var caregiverId = RequireUserId();
+        var result = await _cases.VerifySightingAsync(caseId, sightingId, RequireUserId());
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+        return RedirectToAction(nameof(Details), new { id = caseId });
+    }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RejectSighting(RejectSightingViewModel model)
+    {
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "Enter a short response before sending.";
+            TempData["ErrorMessage"] = "Explain why this sighting is being rejected.";
             return RedirectToAction(nameof(Details), new { id = model.CaseId });
         }
 
-        var result = await _cases.RespondToSightingAsync(model, caregiverId);
+        var result = await _cases.RejectSightingAsync(model, RequireUserId());
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
         return RedirectToAction(nameof(Details), new { id = model.CaseId });
     }

@@ -54,6 +54,11 @@ public class CaseRepository : ICaseRepository
         return OpenCasesQuery().AnyAsync(c => c.PatientId == patientId, cancellationToken);
     }
 
+    public Task<bool> HasAnyCaseForPatientAsync(int patientId, CancellationToken cancellationToken = default)
+    {
+        return _db.MissingCases.AnyAsync(c => c.PatientId == patientId, cancellationToken);
+    }
+
     public async Task AddAsync(MissingCase missingCase, CancellationToken cancellationToken = default)
     {
         _db.MissingCases.Add(missingCase);

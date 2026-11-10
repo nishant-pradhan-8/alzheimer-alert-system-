@@ -28,14 +28,7 @@
         <div>
             <dt>Photo</dt>
             <dd>
-                @if (string.IsNullOrWhiteSpace(Model.PhotoUrl))
-                {
-                    <span class="text-muted">No photo yet</span>
-                }
-                else
-                {
-                    <code class="photo-path">@Model.PhotoUrl</code>
-                }
+                <partial name="_Photo" model="Model.PhotoUrl" />
             </dd>
         </div>
         <div>

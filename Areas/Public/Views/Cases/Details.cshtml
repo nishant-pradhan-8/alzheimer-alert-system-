@@ -20,14 +20,7 @@
         <div>
             <dt>Photo reference</dt>
             <dd>
-                @if (string.IsNullOrWhiteSpace(Model.PhotoUrl))
-                {
-                    <span class="text-muted">No photo on file</span>
-                }
-                else
-                {
-                    <code class="photo-path">@Model.PhotoUrl</code>
-                }
+                <partial name="_Photo" model="Model.PhotoUrl" />
             </dd>
         </div>
         <div>
@@ -69,7 +62,9 @@
                         <p class="sighting-body">@sighting.Description</p>
                         @if (!string.IsNullOrWhiteSpace(sighting.PhotoUrl))
                         {
-                            <p class="sighting-photo"><code class="photo-path">@sighting.PhotoUrl</code></p>
+                            <p class="sighting-photo">
+                                <partial name="_Photo" model="sighting.PhotoUrl" />
+                            </p>
                         }
                     </li>
                 }

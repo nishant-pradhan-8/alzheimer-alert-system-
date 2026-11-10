@@ -1,4 +1,5 @@
 using alzheimer_alert_system.Models;
+using alzheimer_alert_system.ViewModels.Cases;
 
 namespace alzheimer_alert_system.ViewModels.Authority;
 

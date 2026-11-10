@@ -60,16 +60,30 @@
                         <p class="sighting-body">@sighting.Description</p>
                         @if (!string.IsNullOrWhiteSpace(sighting.PhotoUrl))
                         {
-                            <p class="sighting-photo"><code class="photo-path">@sighting.PhotoUrl</code></p>
+                            <p class="sighting-photo">
+                                <partial name="_Photo" model="sighting.PhotoUrl" />
+                            </p>
                         }
 
-                        <form asp-action="RespondToSighting" method="post" class="sighting-respond">
-                            <input type="hidden" name="CaseId" value="@Model.Id" />
-                            <input type="hidden" name="SightingId" value="@sighting.Id" />
-                            <label class="form-label" for="response-@sighting.Id">Respond to this sighting</label>
-                            <textarea id="response-@sighting.Id" name="Message" class="form-control" rows="2" maxlength="2000" required></textarea>
-                            <button type="submit" class="btn btn-outline-primary btn-sm mt-2">Post response</button>
-                        </form>
+                        @if (sighting.Status == alzheimer_alert_system.Models.SightingStatus.Pending)
+                        {
+                            <div class="sighting-respond">
+                                <form asp-action="VerifySighting" method="post" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="caseId" value="@Model.Id" />
+                                    <input type="hidden" name="sightingId" value="@sighting.Id" />
+                                    <button type="submit" class="btn btn-primary btn-sm">Verify</button>
+                                </form>
+                                <form asp-action="RejectSighting" method="post" class="sighting-reject mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="CaseId" value="@Model.Id" />
+                                    <input type="hidden" name="SightingId" value="@sighting.Id" />
+                                    <label class="form-label" for="reject-@sighting.Id">Reject with reason</label>
+                                    <textarea id="reject-@sighting.Id" name="Reason" class="form-control" rows="2" maxlength="2000" required></textarea>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm mt-2">Reject</button>
+                                </form>
+                            </div>
+                        }
                     </li>
                 }
             </ul>

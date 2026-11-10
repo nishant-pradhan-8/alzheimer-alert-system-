@@ -77,6 +77,12 @@
                        asp-action="Details"
                        asp-route-id="@alert.CaseId">
                         <div class="pub-alert-main">
+                            @if (!string.IsNullOrWhiteSpace(alert.PhotoUrl))
+                            {
+                                <span class="alert-photo-thumb">
+                                    <partial name="_Photo" model="alert.PhotoUrl" />
+                                </span>
+                            }
                             <p class="pub-alert-name">@alert.PatientName</p>
                             <p class="pub-alert-meta">
                                 @alert.PatientAge · @alert.PatientGender ·

@@ -1,3 +1,4 @@
+using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.ViewModels.Cases;
@@ -181,36 +182,87 @@ public class CaseService : ICaseService
         return new CaseResult(true, "Case marked as found.", missingCase.Id);
     }
 
-    public async Task<CaseResult> RespondToSightingAsync(SightingResponseViewModel model, string caregiverId)
+    public async Task<CaseResult> VerifySightingAsync(int caseId, int sightingId, string caregiverId)
     {
-        var missingCase = await GetOwnedAsync(model.CaseId, caregiverId);
+        var decision = await DecideOwnedSightingAsync(
+            caseId,
+            sightingId,
+            caregiverId,
+            SightingStatus.Verified,
+            rejectReason: null);
+
+        if (decision.Succeeded)
+        {
+            _logger.LogInformation(
+                "Caregiver {CaregiverId} verified sighting {SightingId} on case {CaseId}",
+                caregiverId,
+                sightingId,
+                caseId);
+        }
+
+        return decision;
+    }
+
+    public async Task<CaseResult> RejectSightingAsync(RejectSightingViewModel model, string caregiverId)
+    {
+        var decision = await DecideOwnedSightingAsync(
+            model.CaseId,
+            model.SightingId,
+            caregiverId,
+            SightingStatus.Rejected,
+            model.Reason);
+
+        if (decision.Succeeded)
+        {
+            _logger.LogInformation(
+                "Caregiver {CaregiverId} rejected sighting {SightingId} on case {CaseId}",
+                caregiverId,
+                model.SightingId,
+                model.CaseId);
+        }
+
+        return decision;
+    }
+
+    private async Task<CaseResult> DecideOwnedSightingAsync(
+        int caseId,
+        int sightingId,
+        string caregiverId,
+        SightingStatus decision,
+        string? rejectReason)
+    {
+        var missingCase = await GetOwnedAsync(caseId, caregiverId);
         if (missingCase is null)
         {
             return new CaseResult(false, "Case not found.");
         }
 
-        var sighting = await _cases.GetSightingByIdAsync(model.SightingId);
-        if (sighting is null || sighting.CaseId != model.CaseId)
+        var sighting = await _cases.GetSightingByIdAsync(sightingId);
+        if (sighting is null || sighting.CaseId != caseId)
         {
             return new CaseResult(false, "Sighting not found on this case.");
         }
 
-        var message = model.Message.Trim();
-        await _cases.AddUpdateAsync(new CaseUpdate
+        if (!SightingWorkflow.TryDecide(
+                sighting,
+                decision,
+                caregiverId,
+                "Caregiver",
+                rejectReason,
+                DateTime.UtcNow,
+                out var timelineEntry,
+                out var error))
         {
-            CaseId = missingCase.Id,
-            Message = $"Response to sighting: {message}",
-            CreatedBy = caregiverId,
-            CreatedAt = DateTime.UtcNow
-        });
+            return new CaseResult(false, error, missingCase.Id);
+        }
 
-        _logger.LogInformation(
-            "Caregiver {CaregiverId} responded to sighting {SightingId} on case {CaseId}",
-            caregiverId,
-            model.SightingId,
-            model.CaseId);
+        await _cases.UpdateSightingAsync(sighting);
+        await _cases.AddUpdateAsync(timelineEntry!);
 
-        return new CaseResult(true, "Response added to the case timeline.", missingCase.Id);
+        var message = decision == SightingStatus.Verified
+            ? "Sighting verified."
+            : "Sighting rejected.";
+        return new CaseResult(true, message, missingCase.Id);
     }
 
     public Task<bool> HasOpenCaseForPatientAsync(int patientId) =>

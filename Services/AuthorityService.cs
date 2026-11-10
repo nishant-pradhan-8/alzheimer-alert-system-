@@ -1,3 +1,4 @@
+using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.ViewModels.Authority;
@@ -214,7 +215,11 @@ public class AuthorityService : IAuthorityService
             SeenAt = sighting.SeenAt,
             Status = sighting.Status,
             CanDecide = sighting.Status == SightingStatus.Pending,
-            RejectForm = new RejectSightingViewModel { SightingId = sighting.Id }
+            RejectForm = new RejectSightingViewModel
+            {
+                SightingId = sighting.Id,
+                CaseId = sighting.CaseId
+            }
         };
     }
 
@@ -226,24 +231,21 @@ public class AuthorityService : IAuthorityService
             return new AuthorityActionResult(false, "Sighting not found.");
         }
 
-        if (sighting.Status != SightingStatus.Pending)
+        if (!SightingWorkflow.TryDecide(
+                sighting,
+                SightingStatus.Verified,
+                actorId,
+                "Authority",
+                rejectReason: null,
+                DateTime.UtcNow,
+                out var timelineEntry,
+                out var error))
         {
-            return new AuthorityActionResult(false, "Only pending sightings can be verified.", sighting.CaseId);
+            return new AuthorityActionResult(false, error, sighting.CaseId);
         }
 
-        var now = DateTime.UtcNow;
-        sighting.Status = SightingStatus.Verified;
-        sighting.UpdatedAt = now;
-        sighting.UpdatedBy = actorId;
         await _cases.UpdateSightingAsync(sighting);
-
-        await _cases.AddUpdateAsync(new CaseUpdate
-        {
-            CaseId = sighting.CaseId,
-            Message = $"Authority verified sighting at {sighting.Location}.",
-            CreatedBy = actorId,
-            CreatedAt = now
-        });
+        await _cases.AddUpdateAsync(timelineEntry!);
 
         _logger.LogInformation("Authority {ActorId} verified sighting {SightingId}", actorId, id);
         return new AuthorityActionResult(true, "Sighting verified.", sighting.CaseId);
@@ -251,36 +253,27 @@ public class AuthorityService : IAuthorityService
 
     public async Task<AuthorityActionResult> RejectSightingAsync(RejectSightingViewModel model, string actorId)
     {
-        var reason = model.Reason.Trim();
-        if (reason.Length == 0)
-        {
-            return new AuthorityActionResult(false, "Explain why this sighting is being rejected.");
-        }
-
         var sighting = await _cases.GetSightingByIdAsync(model.SightingId);
         if (sighting is null)
         {
             return new AuthorityActionResult(false, "Sighting not found.");
         }
 
-        if (sighting.Status != SightingStatus.Pending)
+        if (!SightingWorkflow.TryDecide(
+                sighting,
+                SightingStatus.Rejected,
+                actorId,
+                "Authority",
+                model.Reason,
+                DateTime.UtcNow,
+                out var timelineEntry,
+                out var error))
         {
-            return new AuthorityActionResult(false, "Only pending sightings can be rejected.", sighting.CaseId);
+            return new AuthorityActionResult(false, error, sighting.CaseId);
         }
 
-        var now = DateTime.UtcNow;
-        sighting.Status = SightingStatus.Rejected;
-        sighting.UpdatedAt = now;
-        sighting.UpdatedBy = actorId;
         await _cases.UpdateSightingAsync(sighting);
-
-        await _cases.AddUpdateAsync(new CaseUpdate
-        {
-            CaseId = sighting.CaseId,
-            Message = $"Authority rejected sighting at {sighting.Location}: {reason}",
-            CreatedBy = actorId,
-            CreatedAt = now
-        });
+        await _cases.AddUpdateAsync(timelineEntry!);
 
         _logger.LogInformation("Authority {ActorId} rejected sighting {SightingId}", actorId, model.SightingId);
         return new AuthorityActionResult(true, "Sighting rejected.", sighting.CaseId);

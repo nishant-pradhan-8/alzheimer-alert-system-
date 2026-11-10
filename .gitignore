@@ -32,6 +32,8 @@ TestResults/
 publish/
 wwwroot/dist/
 wwwroot/lib/
+wwwroot/uploads/**
+!wwwroot/uploads/.gitkeep
 
 # Entity Framework
 *.mdf

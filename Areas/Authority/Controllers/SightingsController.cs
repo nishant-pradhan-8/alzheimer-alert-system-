@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Services;
-using alzheimer_alert_system.ViewModels.Authority;
+using alzheimer_alert_system.ViewModels.Cases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

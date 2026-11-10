@@ -8,15 +8,18 @@ public class PatientService : IPatientService
 {
     private readonly IPatientRepository _patients;
     private readonly ICaseRepository _cases;
+    private readonly IFileStorage _files;
     private readonly ILogger<PatientService> _logger;
 
     public PatientService(
         IPatientRepository patients,
         ICaseRepository cases,
+        IFileStorage files,
         ILogger<PatientService> logger)
     {
         _patients = patients;
         _cases = cases;
+        _files = files;
         _logger = logger;
     }
 
@@ -74,6 +77,18 @@ public class PatientService : IPatientService
 
     public async Task<PatientResult> CreateAsync(PatientFormViewModel model, string caregiverId)
     {
+        string? photoUrl = null;
+        if (model.PhotoFile is { Length: > 0 })
+        {
+            var saved = await _files.SaveAsync(model.PhotoFile, "patients");
+            if (!saved.Succeeded)
+            {
+                return new PatientResult(false, saved.Error!);
+            }
+
+            photoUrl = saved.Url;
+        }
+
         var now = DateTime.UtcNow;
         var patient = new Patient
         {
@@ -81,6 +96,7 @@ public class PatientService : IPatientService
             Name = model.Name.Trim(),
             Age = model.Age,
             Gender = model.Gender,
+            PhotoUrl = photoUrl,
             MedicalNotes = NormalizeOptional(model.MedicalNotes),
             FamiliarPlaces = NormalizeOptional(model.FamiliarPlaces),
             EmergencyContact = NormalizeOptional(model.EmergencyContact),
@@ -91,14 +107,6 @@ public class PatientService : IPatientService
         };
 
         await _patients.AddAsync(patient);
-
-        if (model.PhotoFile is { Length: > 0 })
-        {
-            // shortcut: ignore upload bytes and store a demo path; replace when real file storage lands
-            patient.PhotoUrl = DemoPhotoPath(patient.Id);
-            patient.UpdatedAt = DateTime.UtcNow;
-            await _patients.UpdateAsync(patient);
-        }
 
         _logger.LogInformation("Caregiver {CaregiverId} created patient {PatientId}", caregiverId, patient.Id);
         return new PatientResult(true, "Patient profile saved.", patient.Id);
@@ -123,8 +131,15 @@ public class PatientService : IPatientService
 
         if (model.PhotoFile is { Length: > 0 })
         {
-            // shortcut: ignore upload bytes and store a demo path; replace when real file storage lands
-            patient.PhotoUrl = DemoPhotoPath(patient.Id);
+            var saved = await _files.SaveAsync(model.PhotoFile, "patients");
+            if (!saved.Succeeded)
+            {
+                return new PatientResult(false, saved.Error!);
+            }
+
+            var previous = patient.PhotoUrl;
+            patient.PhotoUrl = saved.Url;
+            await _files.DeleteIfLocalAsync(previous);
         }
 
         await _patients.UpdateAsync(patient);
@@ -140,12 +155,14 @@ public class PatientService : IPatientService
             return new PatientResult(false, "Patient not found.");
         }
 
-        if (await _cases.HasOpenCaseForPatientAsync(id))
+        if (await _cases.HasAnyCaseForPatientAsync(id))
         {
-            return new PatientResult(false, "Cannot delete a patient with an open missing case. Mark the case found first.");
+            return new PatientResult(false, "Cannot delete a patient who has a missing-person case history.");
         }
 
+        var photoUrl = patient.PhotoUrl;
         await _patients.DeleteAsync(patient);
+        await _files.DeleteIfLocalAsync(photoUrl);
         _logger.LogInformation("Caregiver {CaregiverId} deleted patient {PatientId}", caregiverId, id);
         return new PatientResult(true, "Patient profile removed.");
     }
@@ -170,8 +187,6 @@ public class PatientService : IPatientService
             Gender = patient.Gender,
             PhotoUrl = patient.PhotoUrl
         };
-
-    private static string DemoPhotoPath(int patientId) => $"/demo/patients/{patientId}.jpg";
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

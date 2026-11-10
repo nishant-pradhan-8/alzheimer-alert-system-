@@ -1,9 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace alzheimer_alert_system.ViewModels.Authority;
+namespace alzheimer_alert_system.ViewModels.Cases;
 
 public class RejectSightingViewModel
 {
+    public int CaseId { get; set; }
+
     public int SightingId { get; set; }
 
     [Required(ErrorMessage = "Explain why this sighting is being rejected.")]

@@ -58,13 +58,10 @@
             <dt>Medical notes</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.MedicalNotes) ? "—" : Model.MedicalNotes)</dd>
         </div>
-        @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
-        {
-            <div>
-                <dt>Photo reference</dt>
-                <dd><code class="photo-path">@Model.PhotoUrl</code></dd>
-            </div>
-        }
+        <div>
+            <dt>Photo</dt>
+            <dd><partial name="_Photo" model="Model.PhotoUrl" /></dd>
+        </div>
     </dl>
 
     <section class="case-timeline" aria-labelledby="timeline-heading">

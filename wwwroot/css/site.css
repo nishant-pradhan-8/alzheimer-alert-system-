@@ -330,17 +330,37 @@ a:hover {
   font-size: 1.15rem;
 }
 
-.patient-meta,
-.patient-photo-path {
+.patient-meta {
   color: var(--sr-mute);
   font-size: 0.92rem;
 }
 
-.patient-photo-path,
-.photo-path {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.85rem;
-  word-break: break-all;
+.entity-photo {
+  display: block;
+  max-width: 12rem;
+  max-height: 12rem;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--sr-radius);
+  border: 1px solid var(--sr-line);
+}
+
+.alert-photo-thumb {
+  display: block;
+  margin-bottom: 0.65rem;
+}
+
+.alert-photo-thumb .entity-photo {
+  max-width: 4.5rem;
+  max-height: 4.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.sighting-photo .entity-photo {
+  max-width: 10rem;
+  max-height: 10rem;
 }
 
 .empty-invite {

@@ -47,6 +47,7 @@ Thumbs.db
 # Environment files
 .env
 .env.*
+!.env.example
 
 # App secrets
 appsettings.Development.json

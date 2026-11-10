@@ -1,17 +1,20 @@
 using alzheimer_alert_system.Data;
+using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+DotEnv.Load(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
+
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 
-// shortcut: fixed MySQL 9.x version for Homebrew; bump when upgrading MySQL major
-var serverVersion = new MySqlServerVersion(new Version(9, 6, 0));
+// shortcut: fixed to RDS MySQL 8.0.x; bump when changing RDS engine version
+var serverVersion = new MySqlServerVersion(new Version(8, 0, 39));
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySql(connectionString, serverVersion));
 

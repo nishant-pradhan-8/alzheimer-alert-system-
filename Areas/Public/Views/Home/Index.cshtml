@@ -26,15 +26,13 @@
             </div>
             <div>
                 <label asp-for="Area" class="form-label"></label>
-                <input asp-for="Area" class="form-control" placeholder="e.g. Kathmandu" />
-            </div>
-            <div>
-                <label asp-for="From" class="form-label"></label>
-                <input asp-for="From" class="form-control" asp-format="{0:yyyy-MM-dd}" />
-            </div>
-            <div>
-                <label asp-for="To" class="form-label"></label>
-                <input asp-for="To" class="form-control" asp-format="{0:yyyy-MM-dd}" />
+                <select asp-for="Area" class="form-select">
+                    <option value="">All districts</option>
+                    @foreach (var district in AlertAreas.Districts)
+                    {
+                        <option value="@district">@district</option>
+                    }
+                </select>
             </div>
         </div>
         <div class="pub-filter-actions">

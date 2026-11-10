@@ -36,13 +36,18 @@ public class AccountService : IAccountService
             return new AuthResult(false, "An account with that email already exists.");
         }
 
+        if (!AlertAreas.TryResolve(model.Area, out var district))
+        {
+            return new AuthResult(false, "Choose a district from the list.");
+        }
+
         var user = new ApplicationUser
         {
             UserName = model.Email,
             Email = model.Email,
             FullName = model.FullName.Trim(),
             PhoneNumber = model.PhoneNumber,
-            Area = string.IsNullOrWhiteSpace(model.Area) ? null : model.Area.Trim()
+            Area = district
         };
 
         var create = await _userManager.CreateAsync(user, model.Password);

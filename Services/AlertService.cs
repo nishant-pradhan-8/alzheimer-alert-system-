@@ -178,15 +178,9 @@ public class AlertService : IAlertService
 
     public async Task<SubscriptionResult> AddSubscriptionAsync(string volunteerId, AddSubscriptionViewModel model)
     {
-        var area = model.Area.Trim();
-        if (area.Length == 0)
+        if (!AlertAreas.TryResolve(model.Area, out var area))
         {
-            return new SubscriptionResult(false, "Enter an area to watch.");
-        }
-
-        if (string.Equals(area, AlertAreas.Unspecified, StringComparison.OrdinalIgnoreCase))
-        {
-            return new SubscriptionResult(false, "Choose a real area name, not Unspecified.");
+            return new SubscriptionResult(false, "Choose a district from the list.");
         }
 
         var existing = await _alerts.FindSubscriptionAsync(volunteerId, area);
@@ -368,7 +362,7 @@ public class AlertService : IAlertService
     }
 
     private static string ResolveArea(string? area) =>
-        string.IsNullOrWhiteSpace(area) ? AlertAreas.Unspecified : area.Trim();
+        AlertAreas.TryResolve(area, out var district) ? district : AlertAreas.Unspecified;
 
     private static DateTime ToUtc(DateTime value) =>
         value.Kind switch

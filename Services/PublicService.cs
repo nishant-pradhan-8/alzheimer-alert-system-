@@ -27,23 +27,14 @@ public class PublicService : IPublicService
         _logger = logger;
     }
 
-    public async Task<PublicAlertIndexViewModel> GetAlertsAsync(
-        string? search,
-        string? area,
-        DateTime? fromDate,
-        DateTime? toDate)
+    public async Task<PublicAlertIndexViewModel> GetAlertsAsync(string? search, string? area)
     {
-        var fromUtc = fromDate.HasValue ? StartOfLocalDayUtc(fromDate.Value) : (DateTime?)null;
-        var toUtc = toDate.HasValue ? EndOfLocalDayUtc(toDate.Value) : (DateTime?)null;
-
-        var alerts = await _alerts.ListActiveAsync(search, area, fromUtc, toUtc);
+        var alerts = await _alerts.ListActiveAsync(search, area);
 
         return new PublicAlertIndexViewModel
         {
             Search = search?.Trim(),
             Area = area?.Trim(),
-            From = fromDate?.Date,
-            To = toDate?.Date,
             Alerts = alerts.Select(ToAlertItem).ToList()
         };
     }
@@ -243,18 +234,6 @@ public class PublicService : IPublicService
     {
         var trimmed = content.Trim();
         return trimmed.Length <= 160 ? trimmed : trimmed[..157].TrimEnd() + "…";
-    }
-
-    private static DateTime StartOfLocalDayUtc(DateTime date)
-    {
-        var local = DateTime.SpecifyKind(date.Date, DateTimeKind.Local);
-        return local.ToUniversalTime();
-    }
-
-    private static DateTime EndOfLocalDayUtc(DateTime date)
-    {
-        var local = DateTime.SpecifyKind(date.Date.AddDays(1).AddTicks(-1), DateTimeKind.Local);
-        return local.ToUniversalTime();
     }
 
     private static DateTime ToUtc(DateTime value) =>

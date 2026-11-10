@@ -8,23 +8,13 @@ public class PublicAlertIndexViewModel
     [MaxLength(100)]
     public string? Search { get; set; }
 
-    [Display(Name = "Area")]
+    [Display(Name = "District")]
     [MaxLength(100)]
     public string? Area { get; set; }
 
-    [Display(Name = "Last seen from")]
-    [DataType(DataType.Date)]
-    public DateTime? From { get; set; }
-
-    [Display(Name = "Last seen to")]
-    [DataType(DataType.Date)]
-    public DateTime? To { get; set; }
-
     public bool HasFilters =>
         !string.IsNullOrWhiteSpace(Search)
-        || !string.IsNullOrWhiteSpace(Area)
-        || From.HasValue
-        || To.HasValue;
+        || !string.IsNullOrWhiteSpace(Area);
 
     public IReadOnlyList<PublicAlertListItemViewModel> Alerts { get; set; } = [];
 }

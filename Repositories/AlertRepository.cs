@@ -61,8 +61,6 @@ public class AlertRepository : IAlertRepository
     public async Task<IReadOnlyList<Alert>> ListActiveAsync(
         string? searchName = null,
         string? area = null,
-        DateTime? fromUtc = null,
-        DateTime? toUtc = null,
         CancellationToken cancellationToken = default)
     {
         var alerts = await _db.Alerts
@@ -86,17 +84,7 @@ public class AlertRepository : IAlertRepository
         {
             var needle = NormalizeArea(area);
             filtered = filtered.Where(a =>
-                NormalizeArea(a.Area).Contains(needle, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (fromUtc.HasValue)
-        {
-            filtered = filtered.Where(a => a.Case!.LastSeenTime >= fromUtc.Value);
-        }
-
-        if (toUtc.HasValue)
-        {
-            filtered = filtered.Where(a => a.Case!.LastSeenTime <= toUtc.Value);
+                string.Equals(NormalizeArea(a.Area), needle, StringComparison.OrdinalIgnoreCase));
         }
 
         return filtered.ToList();

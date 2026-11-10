@@ -81,7 +81,6 @@ public class PatientService : IPatientService
             Name = model.Name.Trim(),
             Age = model.Age,
             Gender = model.Gender,
-            PhotoUrl = NormalizeOptional(model.PhotoUrl),
             MedicalNotes = NormalizeOptional(model.MedicalNotes),
             FamiliarPlaces = NormalizeOptional(model.FamiliarPlaces),
             EmergencyContact = NormalizeOptional(model.EmergencyContact),
@@ -126,10 +125,6 @@ public class PatientService : IPatientService
         {
             // shortcut: ignore upload bytes and store a demo path; replace when real file storage lands
             patient.PhotoUrl = DemoPhotoPath(patient.Id);
-        }
-        else
-        {
-            patient.PhotoUrl = NormalizeOptional(model.PhotoUrl);
         }
 
         await _patients.UpdateAsync(patient);

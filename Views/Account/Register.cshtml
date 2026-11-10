@@ -28,7 +28,13 @@
         </div>
         <div class="mb-3">
             <label asp-for="Area" class="form-label"></label>
-            <input asp-for="Area" class="form-control" placeholder="e.g. Kathmandu" />
+            <select asp-for="Area" class="form-select">
+                <option value="">Select district</option>
+                @foreach (var district in AlertAreas.Districts)
+                {
+                    <option value="@district">@district</option>
+                }
+            </select>
             <span asp-validation-for="Area" class="text-danger"></span>
         </div>
         <div class="mb-3">

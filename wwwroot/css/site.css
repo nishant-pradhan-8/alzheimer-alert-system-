@@ -298,6 +298,33 @@ a:hover {
   color: var(--sr-teal-deep);
 }
 
+/* Full patients page sits on mist — give each row its own paper panel */
+.patient-roster-full {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.patient-roster-full li + li {
+  border-top: 0;
+}
+
+.patient-roster-full a {
+  background: var(--sr-paper);
+  border: 1px solid var(--sr-line);
+  border-left: 4px solid var(--sr-teal);
+  border-radius: var(--sr-radius);
+  padding: 1rem 1.15rem;
+}
+
+.patient-roster-full a:hover {
+  border-color: var(--sr-teal);
+}
+
+.patient-roster-full a:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(15, 106, 110, 0.25);
+  outline: none;
+}
+
 .patient-name {
   font-family: var(--font-display);
   font-size: 1.15rem;

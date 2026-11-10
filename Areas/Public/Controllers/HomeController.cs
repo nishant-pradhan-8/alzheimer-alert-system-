@@ -16,9 +16,9 @@ public class HomeController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? search, string? area, DateTime? from, DateTime? to)
+    public async Task<IActionResult> Index(string? search, string? area)
     {
-        var model = await _public.GetAlertsAsync(search, area, from, to);
+        var model = await _public.GetAlertsAsync(search, area);
         return View(model);
     }
 }

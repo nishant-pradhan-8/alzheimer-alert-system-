@@ -17,8 +17,9 @@ public class RegisterViewModel
     [Display(Name = "Phone")]
     public string? PhoneNumber { get; set; }
 
+    [Required(ErrorMessage = "Choose a district.")]
     [MaxLength(100)]
-    [Display(Name = "Area / region")]
+    [Display(Name = "District")]
     public string? Area { get; set; }
 
     [Required]

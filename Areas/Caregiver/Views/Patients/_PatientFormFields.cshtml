@@ -41,11 +41,7 @@
 </div>
 
 <div class="photo-fields mb-3">
-    <label asp-for="PhotoUrl" class="form-label"></label>
-    <input asp-for="PhotoUrl" class="form-control" placeholder="/demo/patients/example.jpg" />
-    <span asp-validation-for="PhotoUrl" class="text-danger"></span>
-
-    <label asp-for="PhotoFile" class="form-label mt-3"></label>
+    <label asp-for="PhotoFile" class="form-label"></label>
     <input asp-for="PhotoFile" class="form-control" type="file" accept="image/*" />
     <p class="form-hint">Choosing a file stores a demo path only. Real uploads come later.</p>
 </div>

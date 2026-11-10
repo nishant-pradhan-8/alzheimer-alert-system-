@@ -52,7 +52,7 @@
 
         <section class="vol-subs-add" aria-labelledby="add-heading">
             <h2 id="add-heading">Add an area</h2>
-            <p class="lede">Use the same place names caregivers use, like Kathmandu or Baneshwor.</p>
+            <p class="lede">Pick a district to watch. Alerts match the caregiver's district.</p>
 
             <form asp-action="Add" method="post" novalidate>
                 @Html.AntiForgeryToken()
@@ -60,7 +60,13 @@
 
                 <div class="mb-3">
                     <label asp-for="AddForm.Area" class="form-label"></label>
-                    <input asp-for="AddForm.Area" class="form-control" placeholder="e.g. Patan" autocomplete="address-level2" />
+                    <select asp-for="AddForm.Area" class="form-select">
+                        <option value="">Select district</option>
+                        @foreach (var district in AlertAreas.Districts)
+                        {
+                            <option value="@district">@district</option>
+                        }
+                    </select>
                     <span asp-validation-for="AddForm.Area" class="text-danger"></span>
                 </div>
 

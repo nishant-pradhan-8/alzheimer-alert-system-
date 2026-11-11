@@ -43,7 +43,15 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IAccountService, AccountService>();
-builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+var awsBucket = builder.Configuration["AWS:BucketName"];
+if (!string.IsNullOrWhiteSpace(awsBucket))
+{
+    builder.Services.AddSingleton<IFileStorage, S3FileStorage>();
+}
+else
+{
+    builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+}
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<ICaseRepository, CaseRepository>();

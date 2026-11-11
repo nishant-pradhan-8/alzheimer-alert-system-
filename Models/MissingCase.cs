@@ -11,8 +11,19 @@ public class MissingCase
     public Patient? Patient { get; set; }
 
     [Required]
+    [MaxLength(100)]
+    public string LastSeenProvince { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string LastSeenDistrict { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string LastSeenMunicipality { get; set; } = string.Empty;
+
     [MaxLength(300)]
-    public string LastSeenLocation { get; set; } = string.Empty;
+    public string? LastSeenLocation { get; set; }
 
     public DateTime LastSeenTime { get; set; }
 

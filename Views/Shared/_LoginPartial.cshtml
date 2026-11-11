@@ -3,7 +3,7 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav align-items-lg-center gap-lg-2">
+<ul class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-2">
 @if (SignInManager.IsSignedIn(User))
 {
     var appUser = await UserManager.GetUserAsync(User);

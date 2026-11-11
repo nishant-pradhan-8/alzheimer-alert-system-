@@ -136,7 +136,7 @@ public class AlertService : IAlertService
             PatientGender = patient.Gender,
             PhotoUrl = patient.PhotoUrl,
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime,
             Clothing = missingCase.Clothing,
             CreatedAt = missingCase.CreatedAt,
@@ -153,7 +153,7 @@ public class AlertService : IAlertService
                 .Select(s => new SightingItemViewModel
                 {
                     Id = s.Id,
-                    Location = s.Location,
+                    Location = SightingWorkflow.PlaceLabel(s),
                     Description = s.Description,
                     PhotoUrl = s.PhotoUrl,
                     SeenAt = s.SeenAt,
@@ -182,7 +182,10 @@ public class AlertService : IAlertService
 
     public async Task<SubscriptionResult> AddSubscriptionAsync(string volunteerId, AddSubscriptionViewModel model)
     {
-        if (!AlertAreas.TryResolve(model.Area, out var area))
+        var districtsInProvince = NepalLocationCatalog.GetDistricts(model.Province);
+        if (districtsInProvince.Count == 0
+            || !AlertAreas.TryResolve(model.Area, out var area)
+            || !districtsInProvince.Contains(area, StringComparer.OrdinalIgnoreCase))
         {
             return new SubscriptionResult(false, "Choose a district from the list.");
         }
@@ -290,12 +293,27 @@ public class AlertService : IAlertService
             photoUrl = saved.Url;
         }
 
+        if (!NepalLocationCatalog.TryCanonicalPath(
+                model.Province,
+                model.District,
+                model.Municipality,
+                out var province,
+                out var district,
+                out var municipality))
+        {
+            return new SightingResult(false, "Choose a valid province, district, and municipality.");
+        }
+
         var now = DateTime.UtcNow;
+        var detail = string.IsNullOrWhiteSpace(model.Location) ? null : model.Location.Trim();
         var sighting = new Sighting
         {
             CaseId = model.CaseId,
             ReporterId = volunteerId,
-            Location = model.Location.Trim(),
+            Province = province,
+            District = district,
+            Municipality = municipality,
+            Location = detail,
             Description = model.Description.Trim(),
             PhotoUrl = photoUrl,
             SeenAt = seenAtUtc,
@@ -310,7 +328,7 @@ public class AlertService : IAlertService
         await _cases.AddUpdateAsync(
             SightingWorkflow.CreateUnverifiedTimelineEntry(
                 model.CaseId,
-                sighting.Location,
+                SightingWorkflow.PlaceLabel(sighting),
                 volunteerId,
                 now));
 
@@ -336,7 +354,7 @@ public class AlertService : IAlertService
                 Id = s.Id,
                 CaseId = s.CaseId,
                 PatientName = s.Case?.Patient?.Name ?? "Unknown",
-                Location = s.Location,
+                Location = SightingWorkflow.PlaceLabel(s),
                 Description = s.Description,
                 PhotoUrl = s.PhotoUrl,
                 SeenAt = s.SeenAt,
@@ -382,7 +400,7 @@ public class AlertService : IAlertService
             PatientGender = patient.Gender,
             PhotoUrl = patient.PhotoUrl,
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime
         };
     }

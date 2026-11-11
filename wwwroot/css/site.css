@@ -34,6 +34,15 @@ body {
 body > main,
 .site-main {
   flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-main > .container {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 h1, h2, h3, .brand-mark, .display-heading {
@@ -57,6 +66,18 @@ a:hover {
   backdrop-filter: blur(8px);
 }
 
+@media (min-width: 992px) {
+  #mainNav {
+    position: relative;
+  }
+
+  #mainNav .nav-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
 .navbar-brand.brand-mark {
   font-size: 1.45rem;
   color: var(--sr-ink) !important;
@@ -70,6 +91,7 @@ a:hover {
 .nav-link {
   color: var(--sr-mute) !important;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .nav-link:hover,
@@ -121,7 +143,12 @@ a:hover {
 }
 
 .hero {
-  padding: 3.5rem 0 3rem;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 0;
 }
 
 .hero-panel {
@@ -139,18 +166,21 @@ a:hover {
   font-size: 1.1rem;
   line-height: 1.55;
   max-width: 36rem;
+  margin-inline: auto;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
   margin-top: 1.75rem;
 }
 
 .auth-shell {
   max-width: 28rem;
-  margin: 2.5rem auto;
+  width: 100%;
+  margin: auto;
   background: var(--sr-paper);
   border: 1px solid var(--sr-line);
   border-radius: calc(var(--sr-radius) + 0.15rem);
@@ -1243,72 +1273,6 @@ a:hover {
   border-top: 1px dashed var(--sr-line);
 }
 
-.auth-analytics-grid {
-  display: grid;
-  gap: 1.25rem;
-}
-
-@media (min-width: 900px) {
-  .auth-analytics-grid {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-}
-
-.auth-analytics-panel {
-  background: var(--sr-paper);
-  border: 1px solid var(--sr-line);
-  border-radius: calc(var(--sr-radius) + 0.15rem);
-  padding: 1.35rem 1.5rem;
-}
-
-.auth-analytics-panel h2 {
-  font-size: 1.25rem;
-  margin: 0 0 1rem;
-}
-
-.auth-analytics-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.auth-analytics-table th,
-.auth-analytics-table td {
-  padding: 0.55rem 0.15rem;
-  border-top: 1px solid var(--sr-line);
-  text-align: left;
-  vertical-align: baseline;
-}
-
-.auth-analytics-table thead th {
-  border-top: 0;
-  color: var(--sr-mute);
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-.auth-analytics-table tbody th {
-  font-family: var(--font-display);
-  font-weight: 560;
-}
-
-.auth-analytics-table td {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  width: 4.5rem;
-}
-
-.auth-analytics-table thead th:last-child,
-.auth-analytics-table tfoot td {
-  text-align: right;
-}
-
-.auth-analytics-table tfoot th,
-.auth-analytics-table tfoot td {
-  border-top: 2px solid var(--sr-line);
-  font-weight: 700;
-}
-
 /* Public bulletin — community alert board */
 .pub-board,
 .pub-awareness,
@@ -1396,14 +1360,20 @@ a:hover {
 }
 
 .pub-alert-row {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   text-decoration: none;
   color: inherit;
   background: var(--sr-paper);
   border: 1px solid var(--sr-line);
   border-left: 4px solid var(--sr-signal);
   border-radius: var(--sr-radius);
-  padding: 1rem 1.15rem;
+  overflow: hidden;
+}
+
+.pub-alert-row.has-photo {
+  grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 9rem);
 }
 
 .pub-alert-row:hover .pub-alert-name,
@@ -1416,11 +1386,17 @@ a:hover {
   outline: none;
 }
 
+.pub-alert-body {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  min-width: 0;
+}
+
 @media (min-width: 720px) {
-  .pub-alert-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 1.25rem;
+  .pub-alert-body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
   }
 }
 
@@ -1448,12 +1424,11 @@ a:hover {
 }
 
 .pub-alert-side {
-  margin-top: 0.75rem;
+  min-width: 0;
 }
 
 @media (min-width: 720px) {
   .pub-alert-side {
-    margin-top: 0;
     text-align: right;
     min-width: 8.5rem;
   }
@@ -1470,6 +1445,26 @@ a:hover {
   color: var(--sr-mute);
   font-size: 0.9rem;
   margin-top: 0.35rem;
+}
+
+.pub-alert-photo {
+  position: relative;
+  align-self: stretch;
+  min-height: 7.5rem;
+  background: var(--sr-mist);
+  border-left: 1px solid var(--sr-line);
+}
+
+.pub-alert-photo .entity-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
 }
 
 .pub-case-sheet .pub-alert-message {

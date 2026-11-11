@@ -14,7 +14,8 @@ public interface IAlertRepository
 
     Task<IReadOnlyList<Alert>> ListActiveAsync(
         string? searchName = null,
-        string? area = null,
+        string? province = null,
+        string? district = null,
         CancellationToken cancellationToken = default);
 
     Task<Alert?> GetActiveByCaseIdAsync(int caseId, CancellationToken cancellationToken = default);

@@ -26,6 +26,12 @@ public interface IAuthorityService
 
     Task<AuthorityActionResult> RejectSightingAsync(RejectSightingViewModel model, string actorId);
 
+    Task<IReadOnlyList<FoundReportListItemViewModel>> ListPendingFoundReportsAsync();
+
+    Task<FoundReportDetailsViewModel?> GetFoundReportAsync(int id);
+
+    Task<AuthorityActionResult> CloseFoundReportAsync(int id, string actorId);
+
     Task<AuthorityCaseIndexViewModel> ListCasesAsync(CaseStatus? status);
 
     Task<AuthorityCaseDetailsViewModel?> GetCaseAsync(int id);
@@ -35,6 +41,4 @@ public interface IAuthorityService
     Task<AuthorityActionResult> CloseCaseAsync(CaseNoteViewModel model, string actorId);
 
     Task<AuthorityActionResult> ReopenCaseAsync(int id, string actorId);
-
-    Task<AnalyticsViewModel> GetAnalyticsAsync();
 }

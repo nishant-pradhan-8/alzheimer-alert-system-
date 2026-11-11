@@ -1,0 +1,50 @@
+@model alzheimer_alert_system.ViewModels.Authority.FoundReportDetailsViewModel
+@{
+    ViewData["Title"] = $"Public tip · #{Model.Id}";
+}
+
+<article class="case-sheet auth-review-sheet">
+    <header class="case-sheet-head">
+        <div>
+            <p class="sheet-kicker">Public tip</p>
+            <h1>@Model.Location</h1>
+            <p class="sheet-summary">
+                <span class="case-status status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+                Submitted @Model.CreatedAt.ToLocalTime().ToString("g")
+            </p>
+        </div>
+        @if (Model.CanClose)
+        {
+            <div class="sheet-actions">
+                <form asp-action="Close" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-primary">Mark closed</button>
+                </form>
+            </div>
+        }
+    </header>
+
+    <dl class="profile-facts">
+        <div>
+            <dt>Description</dt>
+            <dd>@Model.Description</dd>
+        </div>
+        <div>
+            <dt>Photo</dt>
+            <dd><partial name="_Photo" model="Model.PhotoUrl" /></dd>
+        </div>
+        <div>
+            <dt>Contact name</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.ContactName) ? "—" : Model.ContactName)</dd>
+        </div>
+        <div>
+            <dt>Contact phone</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.ContactPhone) ? "—" : Model.ContactPhone)</dd>
+        </div>
+    </dl>
+
+    <p class="sheet-back">
+        <a asp-action="Index">Back to public tips</a>
+    </p>
+</article>

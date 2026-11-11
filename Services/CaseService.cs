@@ -41,7 +41,7 @@ public class CaseService : ICaseService
             PatientId = missingCase.PatientId,
             PatientName = missingCase.Patient.Name,
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime,
             Clothing = missingCase.Clothing,
             CreatedAt = missingCase.CreatedAt,
@@ -51,7 +51,7 @@ public class CaseService : ICaseService
                 .Select(s => new SightingItemViewModel
                 {
                     Id = s.Id,
-                    Location = s.Location,
+                    Location = SightingWorkflow.PlaceLabel(s),
                     Description = s.Description,
                     PhotoUrl = s.PhotoUrl,
                     SeenAt = s.SeenAt,
@@ -111,12 +111,27 @@ public class CaseService : ICaseService
             return new CaseResult(false, "Last seen time cannot be in the future.");
         }
 
+        if (!NepalLocationCatalog.TryCanonicalPath(
+                model.LastSeenProvince,
+                model.LastSeenDistrict,
+                model.LastSeenMunicipality,
+                out var province,
+                out var district,
+                out var municipality))
+        {
+            return new CaseResult(false, "Choose a valid province, district, and municipality.");
+        }
+
         var now = DateTime.UtcNow;
-        var location = model.LastSeenLocation.Trim();
+        var detail = NormalizeOptional(model.LastSeenLocation);
+        var place = NepalLocationCatalog.Format(province, district, municipality, detail);
         var missingCase = new MissingCase
         {
             PatientId = model.PatientId,
-            LastSeenLocation = location,
+            LastSeenProvince = province,
+            LastSeenDistrict = district,
+            LastSeenMunicipality = municipality,
+            LastSeenLocation = detail,
             LastSeenTime = lastSeenUtc,
             Clothing = NormalizeOptional(model.Clothing),
             Status = CaseStatus.Pending,
@@ -128,7 +143,7 @@ public class CaseService : ICaseService
             [
                 new CaseUpdate
                 {
-                    Message = $"Reported missing near {location}.",
+                    Message = $"Reported missing near {place}.",
                     CreatedBy = caregiverId,
                     CreatedAt = now
                 }
@@ -297,7 +312,7 @@ public class CaseService : ICaseService
             PatientId = missingCase.PatientId,
             PatientName = missingCase.Patient?.Name ?? "Unknown",
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime,
             CreatedAt = missingCase.CreatedAt
         };

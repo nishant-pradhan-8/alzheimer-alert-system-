@@ -161,17 +161,6 @@ public class CaseRepository : ICaseRepository
         await _db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<MissingCase>> ListCreatedSinceAsync(
-        DateTime sinceUtc,
-        CancellationToken cancellationToken = default)
-    {
-        return await _db.MissingCases
-            .AsNoTracking()
-            .Include(c => c.Patient)
-            .Where(c => c.CreatedAt >= sinceUtc)
-            .ToListAsync(cancellationToken);
-    }
-
     private IQueryable<MissingCase> OpenCasesQuery() =>
         _db.MissingCases.Where(c => c.Status == CaseStatus.Pending || c.Status == CaseStatus.Active);
 }

@@ -12,10 +12,33 @@
         <input type="hidden" asp-for="PatientId" />
         <input type="hidden" asp-for="PatientName" />
 
-        <div class="mb-3">
-            <label asp-for="LastSeenLocation" class="form-label"></label>
-            <input asp-for="LastSeenLocation" class="form-control" />
-            <span asp-validation-for="LastSeenLocation" class="text-danger"></span>
+        <div data-location-cascade>
+            <div class="mb-3">
+                <label asp-for="LastSeenProvince" class="form-label"></label>
+                <select asp-for="LastSeenProvince" class="form-select" data-location-province>
+                    <option value="">Select province</option>
+                </select>
+                <span asp-validation-for="LastSeenProvince" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="LastSeenDistrict" class="form-label"></label>
+                <select asp-for="LastSeenDistrict" class="form-select" data-location-district>
+                    <option value="">Select district</option>
+                </select>
+                <span asp-validation-for="LastSeenDistrict" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="LastSeenMunicipality" class="form-label"></label>
+                <select asp-for="LastSeenMunicipality" class="form-select" data-location-municipality>
+                    <option value="">Select municipality</option>
+                </select>
+                <span asp-validation-for="LastSeenMunicipality" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="LastSeenLocation" class="form-label"></label>
+                <input asp-for="LastSeenLocation" class="form-control" placeholder="e.g. Near Baneshwor chowk" />
+                <span asp-validation-for="LastSeenLocation" class="text-danger"></span>
+            </div>
         </div>
 
         <div class="mb-3">
@@ -39,4 +62,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_LocationCascadeScripts" />
 }

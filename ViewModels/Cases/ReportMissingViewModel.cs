@@ -10,10 +10,24 @@ public class ReportMissingViewModel
     [ValidateNever]
     public string PatientName { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessage = "Choose a province.")]
+    [MaxLength(100)]
+    [Display(Name = "Province")]
+    public string LastSeenProvince { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Choose a district.")]
+    [MaxLength(100)]
+    [Display(Name = "District")]
+    public string LastSeenDistrict { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Choose a municipality.")]
+    [MaxLength(100)]
+    [Display(Name = "Municipality")]
+    public string LastSeenMunicipality { get; set; } = string.Empty;
+
     [MaxLength(300)]
-    [Display(Name = "Last seen location")]
-    public string LastSeenLocation { get; set; } = string.Empty;
+    [Display(Name = "Landmark / detail (optional)")]
+    public string? LastSeenLocation { get; set; }
 
     [Required]
     [Display(Name = "Last seen time")]
@@ -24,4 +38,3 @@ public class ReportMissingViewModel
     [Display(Name = "Clothing / appearance")]
     public string? Clothing { get; set; }
 }
-

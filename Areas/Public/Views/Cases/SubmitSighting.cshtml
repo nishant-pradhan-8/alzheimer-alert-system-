@@ -15,10 +15,33 @@
         <input type="hidden" asp-for="CaseId" />
         <input type="hidden" asp-for="PatientName" />
 
-        <div class="mb-3">
-            <label asp-for="Location" class="form-label"></label>
-            <input asp-for="Location" class="form-control" placeholder="e.g. Tea shop near Old Baneshwor" />
-            <span asp-validation-for="Location" class="text-danger"></span>
+        <div data-location-cascade>
+            <div class="mb-3">
+                <label asp-for="Province" class="form-label"></label>
+                <select asp-for="Province" class="form-select" data-location-province>
+                    <option value="">Select province</option>
+                </select>
+                <span asp-validation-for="Province" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="District" class="form-label"></label>
+                <select asp-for="District" class="form-select" data-location-district>
+                    <option value="">Select district</option>
+                </select>
+                <span asp-validation-for="District" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Municipality" class="form-label"></label>
+                <select asp-for="Municipality" class="form-select" data-location-municipality>
+                    <option value="">Select municipality</option>
+                </select>
+                <span asp-validation-for="Municipality" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" placeholder="e.g. Tea shop near Old Baneshwor" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
         </div>
 
         <div class="mb-3">
@@ -51,4 +74,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_LocationCascadeScripts" />
 }

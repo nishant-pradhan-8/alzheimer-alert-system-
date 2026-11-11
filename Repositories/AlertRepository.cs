@@ -1,4 +1,5 @@
 using alzheimer_alert_system.Data;
+using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -60,7 +61,8 @@ public class AlertRepository : IAlertRepository
 
     public async Task<IReadOnlyList<Alert>> ListActiveAsync(
         string? searchName = null,
-        string? area = null,
+        string? province = null,
+        string? district = null,
         CancellationToken cancellationToken = default)
     {
         var alerts = await _db.Alerts
@@ -80,11 +82,18 @@ public class AlertRepository : IAlertRepository
                 a.Case?.Patient?.Name.Contains(needle, StringComparison.OrdinalIgnoreCase) == true);
         }
 
-        if (!string.IsNullOrWhiteSpace(area))
+        if (!string.IsNullOrWhiteSpace(district))
         {
-            var needle = NormalizeArea(area);
+            var needle = NormalizeArea(district);
             filtered = filtered.Where(a =>
                 string.Equals(NormalizeArea(a.Area), needle, StringComparison.OrdinalIgnoreCase));
+        }
+        else if (!string.IsNullOrWhiteSpace(province))
+        {
+            var districts = NepalLocationCatalog.GetDistricts(province)
+                .Select(NormalizeArea)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            filtered = filtered.Where(a => districts.Contains(NormalizeArea(a.Area)));
         }
 
         return filtered.ToList();

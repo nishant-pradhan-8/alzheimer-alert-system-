@@ -17,13 +17,23 @@ public class RegisterViewModel
     [Display(Name = "Phone")]
     public string? PhoneNumber { get; set; }
 
+    [Required(ErrorMessage = "Choose a province.")]
+    [MaxLength(100)]
+    [Display(Name = "Province")]
+    public string? Province { get; set; }
+
     [Required(ErrorMessage = "Choose a district.")]
     [MaxLength(100)]
     [Display(Name = "District")]
     public string? Area { get; set; }
 
+    [Required(ErrorMessage = "Choose a municipality.")]
+    [MaxLength(100)]
+    [Display(Name = "Municipality")]
+    public string? Municipality { get; set; }
+
     [Required]
-    [Display(Name = "I am a")]
+    [Display(Name = "Role")]
     public string Role { get; set; } = string.Empty;
 
     [Required]

@@ -6,17 +6,40 @@
 <section class="patient-form-shell pub-report-form">
     <h1>Report a lost-looking person</h1>
     <p class="lede">
-        Saw someone who looks confused, lost, or may have Alzheimer's — and you are not sure
+        Saw someone who looks confused, lost, or may have Alzheimer's; and you are not sure
         which alert they match? Send what you noticed. No account required.
     </p>
 
     <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
         <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors mb-3" role="alert"></div>
 
-        <div class="mb-3">
-            <label asp-for="Location" class="form-label"></label>
-            <input asp-for="Location" class="form-control" placeholder="e.g. Ring Road near Kalanki" />
-            <span asp-validation-for="Location" class="text-danger"></span>
+        <div data-location-cascade>
+            <div class="mb-3">
+                <label asp-for="Province" class="form-label"></label>
+                <select asp-for="Province" class="form-select" data-location-province>
+                    <option value="">Select province</option>
+                </select>
+                <span asp-validation-for="Province" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="District" class="form-label"></label>
+                <select asp-for="District" class="form-select" data-location-district>
+                    <option value="">Select district</option>
+                </select>
+                <span asp-validation-for="District" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Municipality" class="form-label"></label>
+                <select asp-for="Municipality" class="form-select" data-location-municipality>
+                    <option value="">Select municipality</option>
+                </select>
+                <span asp-validation-for="Municipality" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" placeholder="e.g. Ring Road near Kalanki" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
         </div>
 
         <div class="mb-3">
@@ -57,4 +80,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_LocationCascadeScripts" />
 }

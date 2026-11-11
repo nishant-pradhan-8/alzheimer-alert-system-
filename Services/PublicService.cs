@@ -31,14 +31,15 @@ public class PublicService : IPublicService
         _logger = logger;
     }
 
-    public async Task<PublicAlertIndexViewModel> GetAlertsAsync(string? search, string? area)
+    public async Task<PublicAlertIndexViewModel> GetAlertsAsync(string? search, string? province, string? district)
     {
-        var alerts = await _alerts.ListActiveAsync(search, area);
+        var alerts = await _alerts.ListActiveAsync(search, province, district);
 
         return new PublicAlertIndexViewModel
         {
             Search = search?.Trim(),
-            Area = area?.Trim(),
+            Province = province?.Trim(),
+            District = district?.Trim(),
             Alerts = alerts.Select(ToAlertItem).ToList()
         };
     }
@@ -68,7 +69,7 @@ public class PublicService : IPublicService
             PatientGender = patient.Gender,
             PhotoUrl = patient.PhotoUrl,
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime,
             Clothing = missingCase.Clothing,
             CreatedAt = missingCase.CreatedAt,
@@ -88,7 +89,7 @@ public class PublicService : IPublicService
                 .Select(s => new SightingItemViewModel
                 {
                     Id = s.Id,
-                    Location = s.Location,
+                    Location = SightingWorkflow.PlaceLabel(s),
                     Description = s.Description,
                     PhotoUrl = s.PhotoUrl,
                     SeenAt = s.SeenAt,
@@ -141,12 +142,27 @@ public class PublicService : IPublicService
             photoUrl = saved.Url;
         }
 
+        if (!NepalLocationCatalog.TryCanonicalPath(
+                model.Province,
+                model.District,
+                model.Municipality,
+                out var province,
+                out var district,
+                out var municipality))
+        {
+            return new PublicActionResult(false, "Choose a valid province, district, and municipality.");
+        }
+
         var now = DateTime.UtcNow;
+        var detail = string.IsNullOrWhiteSpace(model.Location) ? null : model.Location.Trim();
         var sighting = new Sighting
         {
             CaseId = model.CaseId,
             ReporterId = null,
-            Location = model.Location.Trim(),
+            Province = province,
+            District = district,
+            Municipality = municipality,
+            Location = detail,
             Description = model.Description.Trim(),
             PhotoUrl = photoUrl,
             SeenAt = seenAtUtc,
@@ -161,7 +177,7 @@ public class PublicService : IPublicService
         await _cases.AddUpdateAsync(
             SightingWorkflow.CreateUnverifiedTimelineEntry(
                 model.CaseId,
-                sighting.Location,
+                SightingWorkflow.PlaceLabel(sighting),
                 PublicActors.Anonymous,
                 now));
 
@@ -190,13 +206,27 @@ public class PublicService : IPublicService
             photoUrl = saved.Url;
         }
 
+        if (!NepalLocationCatalog.TryCanonicalPath(
+                model.Province,
+                model.District,
+                model.Municipality,
+                out var province,
+                out var district,
+                out var municipality))
+        {
+            return new PublicActionResult(false, "Choose a valid province, district, and municipality.");
+        }
+
         var now = DateTime.UtcNow;
         var report = new FoundReport
         {
             ReporterId = null,
             ContactName = NormalizeOptional(model.ContactName),
             ContactPhone = NormalizeOptional(model.ContactPhone),
-            Location = model.Location.Trim(),
+            Province = province,
+            District = district,
+            Municipality = municipality,
+            Location = NormalizeOptional(model.Location),
             Description = model.Description.Trim(),
             PhotoUrl = photoUrl,
             Status = FoundReportStatus.Pending,
@@ -263,7 +293,7 @@ public class PublicService : IPublicService
             PatientGender = patient.Gender,
             PhotoUrl = patient.PhotoUrl,
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime
         };
     }

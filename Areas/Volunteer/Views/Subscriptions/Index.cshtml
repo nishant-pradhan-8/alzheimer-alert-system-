@@ -52,22 +52,27 @@
 
         <section class="vol-subs-add" aria-labelledby="add-heading">
             <h2 id="add-heading">Add an area</h2>
-            <p class="lede">Pick a district to watch. Alerts match the caregiver's district.</p>
+            <p class="lede">Pick a district to watch. Alerts match the last-seen district on each case.</p>
 
             <form asp-action="Add" method="post" novalidate>
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors" role="alert"></div>
 
-                <div class="mb-3">
-                    <label asp-for="AddForm.Area" class="form-label"></label>
-                    <select asp-for="AddForm.Area" class="form-select">
-                        <option value="">Select district</option>
-                        @foreach (var district in AlertAreas.Districts)
-                        {
-                            <option value="@district">@district</option>
-                        }
-                    </select>
-                    <span asp-validation-for="AddForm.Area" class="text-danger"></span>
+                <div data-location-cascade>
+                    <div class="mb-3">
+                        <label asp-for="AddForm.Province" class="form-label"></label>
+                        <select asp-for="AddForm.Province" class="form-select" data-location-province>
+                            <option value="">Select province</option>
+                        </select>
+                        <span asp-validation-for="AddForm.Province" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="AddForm.Area" class="form-label"></label>
+                        <select asp-for="AddForm.Area" class="form-select" data-location-district>
+                            <option value="">Select district</option>
+                        </select>
+                        <span asp-validation-for="AddForm.Area" class="text-danger"></span>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary">Add area</button>
@@ -78,4 +83,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_LocationCascadeScripts" />
 }

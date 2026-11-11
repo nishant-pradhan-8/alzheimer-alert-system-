@@ -10,5 +10,12 @@ public class ApplicationUser : IdentityUser
     public string FullName { get; set; } = string.Empty;
 
     [MaxLength(100)]
+    public string? Province { get; set; }
+
+    /// <summary>Canonical district; used for volunteer alert subscriptions.</summary>
+    [MaxLength(100)]
     public string? Area { get; set; }
+
+    [MaxLength(100)]
+    public string? Municipality { get; set; }
 }

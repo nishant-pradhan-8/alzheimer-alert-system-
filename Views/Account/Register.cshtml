@@ -26,16 +26,28 @@
             <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
             <span asp-validation-for="PhoneNumber" class="text-danger"></span>
         </div>
-        <div class="mb-3">
-            <label asp-for="Area" class="form-label"></label>
-            <select asp-for="Area" class="form-select">
-                <option value="">Select district</option>
-                @foreach (var district in AlertAreas.Districts)
-                {
-                    <option value="@district">@district</option>
-                }
-            </select>
-            <span asp-validation-for="Area" class="text-danger"></span>
+        <div data-location-cascade>
+            <div class="mb-3">
+                <label asp-for="Province" class="form-label"></label>
+                <select asp-for="Province" class="form-select" data-location-province>
+                    <option value="">Select province</option>
+                </select>
+                <span asp-validation-for="Province" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Area" class="form-label"></label>
+                <select asp-for="Area" class="form-select" data-location-district>
+                    <option value="">Select district</option>
+                </select>
+                <span asp-validation-for="Area" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Municipality" class="form-label"></label>
+                <select asp-for="Municipality" class="form-select" data-location-municipality>
+                    <option value="">Select municipality</option>
+                </select>
+                <span asp-validation-for="Municipality" class="text-danger"></span>
+            </div>
         </div>
         <div class="mb-3">
             <label asp-for="Role" class="form-label"></label>
@@ -66,4 +78,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_LocationCascadeScripts" />
 }

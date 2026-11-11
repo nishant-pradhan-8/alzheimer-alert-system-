@@ -8,13 +8,18 @@ public class PublicAlertIndexViewModel
     [MaxLength(100)]
     public string? Search { get; set; }
 
+    [Display(Name = "Province")]
+    [MaxLength(100)]
+    public string? Province { get; set; }
+
     [Display(Name = "District")]
     [MaxLength(100)]
-    public string? Area { get; set; }
+    public string? District { get; set; }
 
     public bool HasFilters =>
         !string.IsNullOrWhiteSpace(Search)
-        || !string.IsNullOrWhiteSpace(Area);
+        || !string.IsNullOrWhiteSpace(Province)
+        || !string.IsNullOrWhiteSpace(District);
 
     public IReadOnlyList<PublicAlertListItemViewModel> Alerts { get; set; } = [];
 }

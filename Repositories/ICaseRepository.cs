@@ -41,9 +41,5 @@ public interface ICaseRepository
     Task<IReadOnlyList<Sighting>> ListPendingSightingsAsync(CancellationToken cancellationToken = default);
 
     Task UpdateSightingAsync(Sighting sighting, CancellationToken cancellationToken = default);
-
-    Task<IReadOnlyList<MissingCase>> ListCreatedSinceAsync(
-        DateTime sinceUtc,
-        CancellationToken cancellationToken = default);
 }
 

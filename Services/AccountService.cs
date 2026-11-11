@@ -1,3 +1,4 @@
+using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.ViewModels.Account;
 using Microsoft.AspNetCore.Identity;
@@ -36,9 +37,15 @@ public class AccountService : IAccountService
             return new AuthResult(false, "An account with that email already exists.");
         }
 
-        if (!AlertAreas.TryResolve(model.Area, out var district))
+        if (!NepalLocationCatalog.TryCanonicalPath(
+                model.Province,
+                model.Area,
+                model.Municipality,
+                out var province,
+                out var district,
+                out var municipality))
         {
-            return new AuthResult(false, "Choose a district from the list.");
+            return new AuthResult(false, "Choose a valid province, district, and municipality.");
         }
 
         var user = new ApplicationUser
@@ -47,7 +54,9 @@ public class AccountService : IAccountService
             Email = model.Email,
             FullName = model.FullName.Trim(),
             PhoneNumber = model.PhoneNumber,
-            Area = district
+            Province = province,
+            Area = district,
+            Municipality = municipality
         };
 
         var create = await _userManager.CreateAsync(user, model.Password);

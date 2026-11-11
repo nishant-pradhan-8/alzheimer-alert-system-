@@ -10,6 +10,7 @@ namespace alzheimer_alert_system.Services;
 public class AuthorityService : IAuthorityService
 {
     private readonly ICaseRepository _cases;
+    private readonly IFoundReportRepository _foundReports;
     private readonly IAlertService _alerts;
     private readonly IAlertRepository _alertRepo;
     private readonly UserManager<ApplicationUser> _users;
@@ -17,12 +18,14 @@ public class AuthorityService : IAuthorityService
 
     public AuthorityService(
         ICaseRepository cases,
+        IFoundReportRepository foundReports,
         IAlertService alerts,
         IAlertRepository alertRepo,
         UserManager<ApplicationUser> users,
         ILogger<AuthorityService> logger)
     {
         _cases = cases;
+        _foundReports = foundReports;
         _alerts = alerts;
         _alertRepo = alertRepo;
         _users = users;
@@ -64,7 +67,6 @@ public class AuthorityService : IAuthorityService
             return null;
         }
 
-        var caregiver = await _users.FindByIdAsync(missingCase.Patient.CaregiverId);
         var patient = missingCase.Patient;
 
         return new PendingReportDetailsViewModel
@@ -78,11 +80,11 @@ public class AuthorityService : IAuthorityService
             FamiliarPlaces = patient.FamiliarPlaces,
             EmergencyContact = patient.EmergencyContact,
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime,
             Clothing = missingCase.Clothing,
             CreatedAt = missingCase.CreatedAt,
-            CaregiverArea = caregiver?.Area,
+            CaregiverArea = missingCase.LastSeenDistrict,
             CanDecide = missingCase.Status == CaseStatus.Pending,
             RejectForm = new RejectReportViewModel { CaseId = missingCase.Id },
             Timeline = missingCase.Updates
@@ -125,12 +127,10 @@ public class AuthorityService : IAuthorityService
 
         if (!await _alertRepo.AnyForCaseAsync(missingCase.Id))
         {
-            var caregiver = await _users.FindByIdAsync(missingCase.Patient.CaregiverId);
-            var area = caregiver?.Area;
             await _alerts.CreateForCaseAsync(
                 missingCase.Id,
-                area ?? AlertAreas.Unspecified,
-                $"{missingCase.Patient.Name} was reported missing near {missingCase.LastSeenLocation}.",
+                missingCase.LastSeenDistrict,
+                $"{missingCase.Patient.Name} was reported missing near {NepalLocationCatalog.FormatCase(missingCase)}.",
                 actorId);
         }
 
@@ -183,7 +183,7 @@ public class AuthorityService : IAuthorityService
             Id = s.Id,
             CaseId = s.CaseId,
             PatientName = s.Case?.Patient?.Name ?? "Unknown",
-            Location = s.Location,
+            Location = SightingWorkflow.PlaceLabel(s),
             SeenAt = s.SeenAt,
             CreatedAt = s.CreatedAt
         }).ToList();
@@ -209,7 +209,7 @@ public class AuthorityService : IAuthorityService
             CaseId = sighting.CaseId,
             PatientName = missingCase.Patient.Name,
             CaseStatus = missingCase.Status,
-            Location = sighting.Location,
+            Location = SightingWorkflow.PlaceLabel(sighting),
             Description = sighting.Description,
             PhotoUrl = sighting.PhotoUrl,
             SeenAt = sighting.SeenAt,
@@ -279,6 +279,61 @@ public class AuthorityService : IAuthorityService
         return new AuthorityActionResult(true, "Sighting rejected.", sighting.CaseId);
     }
 
+    public async Task<IReadOnlyList<FoundReportListItemViewModel>> ListPendingFoundReportsAsync()
+    {
+        var reports = await _foundReports.ListPendingAsync();
+        return reports.Select(MapFoundReportListItem).ToList();
+    }
+
+    public async Task<FoundReportDetailsViewModel?> GetFoundReportAsync(int id)
+    {
+        var report = await _foundReports.GetByIdAsync(id);
+        if (report is null)
+        {
+            return null;
+        }
+
+        return new FoundReportDetailsViewModel
+        {
+            Id = report.Id,
+            Location = NepalLocationCatalog.Format(
+                report.Province,
+                report.District,
+                report.Municipality,
+                report.Location),
+            Description = report.Description,
+            PhotoUrl = report.PhotoUrl,
+            ContactName = report.ContactName,
+            ContactPhone = report.ContactPhone,
+            Status = report.Status,
+            CreatedAt = report.CreatedAt,
+            CanClose = report.Status == FoundReportStatus.Pending
+        };
+    }
+
+    public async Task<AuthorityActionResult> CloseFoundReportAsync(int id, string actorId)
+    {
+        var report = await _foundReports.GetByIdAsync(id);
+        if (report is null)
+        {
+            return new AuthorityActionResult(false, "Found report not found.");
+        }
+
+        if (report.Status != FoundReportStatus.Pending)
+        {
+            return new AuthorityActionResult(false, "Only pending found reports can be closed.");
+        }
+
+        var now = DateTime.UtcNow;
+        report.Status = FoundReportStatus.Closed;
+        report.UpdatedAt = now;
+        report.UpdatedBy = actorId;
+        await _foundReports.UpdateAsync(report);
+
+        _logger.LogInformation("Authority {ActorId} closed found report {ReportId}", actorId, id);
+        return new AuthorityActionResult(true, "Found report marked closed.");
+    }
+
     public async Task<AuthorityCaseIndexViewModel> ListCasesAsync(CaseStatus? status)
     {
         var cases = await _cases.ListAllAsync(status);
@@ -290,7 +345,7 @@ public class AuthorityService : IAuthorityService
                 Id = c.Id,
                 PatientName = c.Patient?.Name ?? "Unknown",
                 Status = c.Status,
-                LastSeenLocation = c.LastSeenLocation,
+                LastSeenLocation = NepalLocationCatalog.FormatCase(c),
                 LastSeenTime = c.LastSeenTime,
                 UpdatedAt = c.UpdatedAt
             }).ToList()
@@ -319,7 +374,7 @@ public class AuthorityService : IAuthorityService
             FamiliarPlaces = patient.FamiliarPlaces,
             EmergencyContact = patient.EmergencyContact,
             Status = missingCase.Status,
-            LastSeenLocation = missingCase.LastSeenLocation,
+            LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime,
             Clothing = missingCase.Clothing,
             CreatedAt = missingCase.CreatedAt,
@@ -335,7 +390,7 @@ public class AuthorityService : IAuthorityService
                 .Select(s => new SightingItemViewModel
                 {
                     Id = s.Id,
-                    Location = s.Location,
+                    Location = SightingWorkflow.PlaceLabel(s),
                     Description = s.Description,
                     PhotoUrl = s.PhotoUrl,
                     SeenAt = s.SeenAt,
@@ -452,82 +507,46 @@ public class AuthorityService : IAuthorityService
         return new AuthorityActionResult(true, "Case reopened as active.", missingCase.Id);
     }
 
-    public async Task<AnalyticsViewModel> GetAnalyticsAsync()
-    {
-        var now = DateTime.UtcNow;
-        var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-11);
-        var cases = await _cases.ListCreatedSinceAsync(monthStart);
-
-        var byMonth = new List<MonthCountViewModel>(12);
-        for (var i = 0; i < 12; i++)
-        {
-            var cursor = monthStart.AddMonths(i);
-            byMonth.Add(new MonthCountViewModel
-            {
-                Year = cursor.Year,
-                Month = cursor.Month,
-                Label = cursor.ToString("MMM yyyy"),
-                Count = cases.Count(c => c.CreatedAt.Year == cursor.Year && c.CreatedAt.Month == cursor.Month)
-            });
-        }
-
-        var areaCache = new Dictionary<string, string>(StringComparer.Ordinal);
-        var areaCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        foreach (var missingCase in cases)
-        {
-            var caregiverId = missingCase.Patient?.CaregiverId;
-            string area;
-            if (string.IsNullOrWhiteSpace(caregiverId))
-            {
-                area = AlertAreas.Unspecified;
-            }
-            else if (!areaCache.TryGetValue(caregiverId, out area!))
-            {
-                var caregiver = await _users.FindByIdAsync(caregiverId);
-                area = string.IsNullOrWhiteSpace(caregiver?.Area)
-                    ? AlertAreas.Unspecified
-                    : caregiver.Area.Trim();
-                areaCache[caregiverId] = area;
-            }
-
-            areaCounts[area] = areaCounts.GetValueOrDefault(area) + 1;
-        }
-
-        return new AnalyticsViewModel
-        {
-            CasesByMonth = byMonth,
-            CasesByArea = areaCounts
-                .OrderByDescending(kv => kv.Value)
-                .ThenBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
-                .Select(kv => new AreaCountViewModel { Area = kv.Key, Count = kv.Value })
-                .ToList()
-        };
-    }
-
     private async Task<IReadOnlyList<PendingReportListItemViewModel>> MapPendingItemsAsync(
         IReadOnlyList<MissingCase> pending)
     {
         var items = new List<PendingReportListItemViewModel>(pending.Count);
         foreach (var c in pending)
         {
-            string? area = null;
-            if (c.Patient is not null)
-            {
-                var caregiver = await _users.FindByIdAsync(c.Patient.CaregiverId);
-                area = caregiver?.Area;
-            }
-
             items.Add(new PendingReportListItemViewModel
             {
                 Id = c.Id,
                 PatientName = c.Patient?.Name ?? "Unknown",
-                LastSeenLocation = c.LastSeenLocation,
+                LastSeenLocation = NepalLocationCatalog.FormatCase(c),
                 LastSeenTime = c.LastSeenTime,
                 CreatedAt = c.CreatedAt,
-                CaregiverArea = area
+                CaregiverArea = AlertAreas.TryResolve(c.LastSeenDistrict, out var district)
+                    ? district
+                    : c.LastSeenDistrict
             });
         }
 
         return items;
+    }
+
+    private static FoundReportListItemViewModel MapFoundReportListItem(FoundReport report)
+    {
+        var preview = report.Description.Trim();
+        if (preview.Length > 120)
+        {
+            preview = preview[..117] + "...";
+        }
+
+        return new FoundReportListItemViewModel
+        {
+            Id = report.Id,
+            Location = NepalLocationCatalog.Format(
+                report.Province,
+                report.District,
+                report.Municipality,
+                report.Location),
+            DescriptionPreview = preview,
+            CreatedAt = report.CreatedAt
+        };
     }
 }

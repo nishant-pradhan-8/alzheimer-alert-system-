@@ -13,13 +13,28 @@ public static class SightingWorkflow
 #if DEBUG
     static SightingWorkflow()
     {
-        var pending = new Sighting { CaseId = 1, Location = "Park", Status = SightingStatus.Pending };
+        var pending = new Sighting
+        {
+            CaseId = 1,
+            Province = "Bagmati",
+            District = "Kathmandu",
+            Municipality = "Kathmandu",
+            Location = "Park",
+            Status = SightingStatus.Pending
+        };
         Debug.Assert(TryDecide(pending, SightingStatus.Verified, "a", "Caregiver", null, DateTime.UtcNow, out _, out _));
         Debug.Assert(pending.Status == SightingStatus.Verified);
         Debug.Assert(!IsPublicSafeTimelineMessage($"{UnverifiedPrefix}Park."));
         Debug.Assert(IsPublicSafeTimelineMessage("Caregiver verified sighting at Park."));
     }
 #endif
+
+    public static string PlaceLabel(Sighting sighting) =>
+        NepalLocationCatalog.Format(
+            sighting.Province,
+            sighting.District,
+            sighting.Municipality,
+            sighting.Location);
 
     public static CaseUpdate CreateUnverifiedTimelineEntry(
         int caseId,
@@ -68,7 +83,7 @@ public static class SightingWorkflow
             timelineEntry = new CaseUpdate
             {
                 CaseId = sighting.CaseId,
-                Message = $"{actorLabel} rejected sighting at {sighting.Location}: {reason}",
+                Message = $"{actorLabel} rejected sighting at {PlaceLabel(sighting)}: {reason}",
                 CreatedBy = actorId,
                 CreatedAt = utcNow
             };
@@ -87,7 +102,7 @@ public static class SightingWorkflow
         timelineEntry = new CaseUpdate
         {
             CaseId = sighting.CaseId,
-            Message = $"{actorLabel} verified sighting at {sighting.Location}.",
+            Message = $"{actorLabel} verified sighting at {PlaceLabel(sighting)}.",
             CreatedBy = actorId,
             CreatedAt = utcNow
         };

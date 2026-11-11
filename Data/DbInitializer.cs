@@ -209,6 +209,9 @@ public static class DbInitializer
             openCase = new MissingCase
             {
                 PatientId = patient.Id,
+                LastSeenProvince = "Bagmati",
+                LastSeenDistrict = "Kathmandu",
+                LastSeenMunicipality = "Kathmandu",
                 LastSeenLocation = "Near Baneshwor chowk",
                 LastSeenTime = now.AddHours(-6),
                 Clothing = "Grey sweater, brown trousers",
@@ -221,7 +224,7 @@ public static class DbInitializer
                 [
                     new CaseUpdate
                     {
-                        Message = "Reported missing near Baneshwor chowk.",
+                        Message = "Reported missing near Kathmandu, Kathmandu, Bagmati — Near Baneshwor chowk.",
                         CreatedBy = caregiverId,
                         CreatedAt = now
                     }
@@ -239,6 +242,9 @@ public static class DbInitializer
             {
                 CaseId = openCase.Id,
                 ReporterId = volunteerId,
+                Province = "Bagmati",
+                District = "Kathmandu",
+                Municipality = "Kathmandu",
                 Location = "Tea shop near Old Baneshwor",
                 Description = "Elderly man matching the description sat alone for a few minutes, then walked toward the temple road.",
                 PhotoUrl = null,
@@ -253,6 +259,9 @@ public static class DbInitializer
             {
                 CaseId = openCase.Id,
                 ReporterId = null,
+                Province = "Bagmati",
+                District = "Kathmandu",
+                Municipality = "Kathmandu",
                 Location = "Bus stop on Tinkune road",
                 Description = "Passerby said someone asked for directions to Pashupatinath and seemed confused.",
                 PhotoUrl = null,
@@ -334,6 +343,9 @@ public static class DbInitializer
             activeCase = new MissingCase
             {
                 PatientId = freePatient.Id,
+                LastSeenProvince = "Bagmati",
+                LastSeenDistrict = "Kathmandu",
+                LastSeenMunicipality = "Kathmandu",
                 LastSeenLocation = "Near Patan Durbar Square",
                 LastSeenTime = now.AddHours(-8),
                 Clothing = "Maroon shawl, dark skirt",
@@ -346,7 +358,7 @@ public static class DbInitializer
                 [
                     new CaseUpdate
                     {
-                        Message = "Reported missing near Patan Durbar Square.",
+                        Message = "Reported missing near Kathmandu, Kathmandu, Bagmati — Near Patan Durbar Square.",
                         CreatedBy = caregiverId,
                         CreatedAt = now.AddHours(-7)
                     },
@@ -369,12 +381,15 @@ public static class DbInitializer
             return;
         }
 
+        var alertArea = string.IsNullOrWhiteSpace(activeCase.LastSeenDistrict)
+            ? area
+            : activeCase.LastSeenDistrict.Trim();
         var sentAt = DateTime.UtcNow.AddHours(-5);
         db.Alerts.Add(new Alert
         {
             CaseId = activeCase.Id,
-            Area = area,
-            Message = $"{activeCase.Patient.Name} was reported missing near {activeCase.LastSeenLocation}.",
+            Area = alertArea,
+            Message = $"{activeCase.Patient.Name} was reported missing near {Helpers.NepalLocationCatalog.FormatCase(activeCase)}.",
             SentAt = sentAt,
             CreatedAt = sentAt,
             UpdatedAt = sentAt,
@@ -382,7 +397,7 @@ public static class DbInitializer
             UpdatedBy = caregiverId
         });
         await db.SaveChangesAsync();
-        logger.LogInformation("Seeded demo alert for case {CaseId} in {Area}", activeCase.Id, area);
+        logger.LogInformation("Seeded demo alert for case {CaseId} in {Area}", activeCase.Id, alertArea);
     }
 
     private static async Task<ApplicationUser?> EnsureUserAsync(
@@ -406,7 +421,9 @@ public static class DbInitializer
             Email = email,
             EmailConfirmed = true,
             FullName = fullName,
-            Area = area
+            Province = string.Equals(area, "Central", StringComparison.OrdinalIgnoreCase) ? null : "Bagmati",
+            Area = area,
+            Municipality = string.Equals(area, "Kathmandu", StringComparison.OrdinalIgnoreCase) ? "Kathmandu" : null
         };
 
         var result = await userManager.CreateAsync(user, password);

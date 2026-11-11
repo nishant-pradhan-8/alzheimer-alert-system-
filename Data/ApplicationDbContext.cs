@@ -34,7 +34,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<ApplicationUser>(entity =>
         {
             entity.Property(u => u.FullName).IsRequired().HasMaxLength(100);
+            entity.Property(u => u.Province).HasMaxLength(100);
             entity.Property(u => u.Area).HasMaxLength(100);
+            entity.Property(u => u.Municipality).HasMaxLength(100);
         });
 
         builder.Entity<Patient>(entity =>
@@ -62,7 +64,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.ToTable("MissingCases");
             entity.HasKey(c => c.Id);
-            entity.Property(c => c.LastSeenLocation).IsRequired().HasMaxLength(300);
+            entity.Property(c => c.LastSeenProvince).IsRequired().HasMaxLength(100);
+            entity.Property(c => c.LastSeenDistrict).IsRequired().HasMaxLength(100);
+            entity.Property(c => c.LastSeenMunicipality).IsRequired().HasMaxLength(100);
+            entity.Property(c => c.LastSeenLocation).HasMaxLength(300);
             entity.Property(c => c.Clothing).HasMaxLength(500);
             entity.Property(c => c.CreatedBy).IsRequired().HasMaxLength(450);
             entity.Property(c => c.UpdatedBy).IsRequired().HasMaxLength(450);
@@ -94,7 +99,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.ToTable("Sightings");
             entity.HasKey(s => s.Id);
-            entity.Property(s => s.Location).IsRequired().HasMaxLength(300);
+            entity.Property(s => s.Province).IsRequired().HasMaxLength(100);
+            entity.Property(s => s.District).IsRequired().HasMaxLength(100);
+            entity.Property(s => s.Municipality).IsRequired().HasMaxLength(100);
+            entity.Property(s => s.Location).HasMaxLength(300);
             entity.Property(s => s.Description).IsRequired().HasMaxLength(2000);
             entity.Property(s => s.PhotoUrl).HasMaxLength(500);
             entity.Property(s => s.ReporterId).HasMaxLength(450);
@@ -165,7 +173,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasKey(r => r.Id);
             entity.Property(r => r.ContactName).HasMaxLength(100);
             entity.Property(r => r.ContactPhone).HasMaxLength(40);
-            entity.Property(r => r.Location).IsRequired().HasMaxLength(300);
+            entity.Property(r => r.Province).IsRequired().HasMaxLength(100);
+            entity.Property(r => r.District).IsRequired().HasMaxLength(100);
+            entity.Property(r => r.Municipality).IsRequired().HasMaxLength(100);
+            entity.Property(r => r.Location).HasMaxLength(300);
             entity.Property(r => r.Description).IsRequired().HasMaxLength(2000);
             entity.Property(r => r.PhotoUrl).HasMaxLength(500);
             entity.Property(r => r.ReporterId).HasMaxLength(450);

@@ -1,0 +1,38 @@
+@model IReadOnlyList<alzheimer_alert_system.ViewModels.Authority.FoundReportListItemViewModel>
+@{
+    ViewData["Title"] = "Public tips";
+}
+
+<section class="auth-queue-page">
+    <header class="auth-queue-page-head">
+        <div>
+            <h1>Public tips</h1>
+            <p>Anonymous reports of someone who looks lost. Close a tip once you have reviewed it.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-area="Authority" asp-controller="Home" asp-action="Index">Back to desk</a>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-invite-wide" role="status">
+            <p>No public tips waiting.</p>
+            <p class="mb-0">Reports from the public “Report lost” form appear here.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="auth-queue-list auth-queue-list-full">
+            @foreach (var report in Model)
+            {
+                <li>
+                    <a asp-action="Details" asp-route-id="@report.Id">
+                        <span class="case-status status-pending">Pending</span>
+                        <span class="patient-name">@report.Location</span>
+                        <span class="patient-meta">@report.DescriptionPreview</span>
+                        <span class="patient-meta">Submitted @report.CreatedAt.ToLocalTime().ToString("g")</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

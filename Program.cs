@@ -10,6 +10,8 @@ DotEnv.Load(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
 
 var builder = WebApplication.CreateBuilder(args);
 
+NepalLocationCatalog.Load(Path.Combine(builder.Environment.WebRootPath, "data", "nepal-hierarchy.json"));
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 

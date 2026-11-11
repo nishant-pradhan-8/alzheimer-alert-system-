@@ -18,8 +18,19 @@ public class FoundReport
     public string? ContactPhone { get; set; }
 
     [Required]
+    [MaxLength(100)]
+    public string Province { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string District { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string Municipality { get; set; } = string.Empty;
+
     [MaxLength(300)]
-    public string Location { get; set; } = string.Empty;
+    public string? Location { get; set; }
 
     [Required]
     [MaxLength(2000)]

@@ -27,6 +27,9 @@ public class LocalFileStorage : IFileStorage
         Debug.Assert(Validate(1, "image/gif", "x.gif") is not null);
         Debug.Assert(Validate(3_000_000, "image/jpeg", "x.jpg") is not null);
         Debug.Assert(Validate(100, "image/jpeg", "x.jpg") is null);
+        Debug.Assert(NormalizeKey("patients/abc.jpg") == "patients/abc.jpg");
+        Debug.Assert(NormalizeKey("/uploads/patients/abc.jpg") is null);
+        Debug.Assert(NormalizeKey("https://bucket/patients/abc.jpg") is null);
     }
 
     public LocalFileStorage(IWebHostEnvironment env)
@@ -61,23 +64,27 @@ public class LocalFileStorage : IFileStorage
             await file.CopyToAsync(stream);
         }
 
-        var url = $"{UrlPrefix}{safeCategory}/{fileName}";
-        return new FileSaveResult(true, url);
+        return new FileSaveResult(true, $"{safeCategory}/{fileName}");
     }
 
-    public Task DeleteIfLocalAsync(string? url)
+    public string? GetReadableUrl(string? storedKey)
     {
-        if (string.IsNullOrWhiteSpace(url) ||
-            !url.StartsWith(UrlPrefix, StringComparison.OrdinalIgnoreCase))
+        var key = NormalizeKey(storedKey);
+        return key is null ? null : $"{UrlPrefix}{key}";
+    }
+
+    public Task DeleteIfLocalAsync(string? storedKey)
+    {
+        var key = NormalizeKey(storedKey);
+        if (key is null)
         {
             return Task.CompletedTask;
         }
 
-        var relative = url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+        var relative = Path.Combine("uploads", key.Replace('/', Path.DirectorySeparatorChar));
         var absolutePath = Path.GetFullPath(Path.Combine(_env.WebRootPath, relative));
         var uploadsRoot = Path.GetFullPath(Path.Combine(_env.WebRootPath, "uploads"));
 
-        // refuse paths that escape uploads/
         if (!absolutePath.StartsWith(uploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(absolutePath, uploadsRoot, StringComparison.OrdinalIgnoreCase))
         {
@@ -90,6 +97,22 @@ public class LocalFileStorage : IFileStorage
         }
 
         return Task.CompletedTask;
+    }
+
+    // Accepts only category/file keys (e.g. patients/{guid}.jpg).
+    internal static string? NormalizeKey(string? stored)
+    {
+        if (string.IsNullOrWhiteSpace(stored) ||
+            stored.Contains("://", StringComparison.Ordinal) ||
+            stored.StartsWith('/') ||
+            stored.Contains("..", StringComparison.Ordinal) ||
+            stored.Contains('?', StringComparison.Ordinal) ||
+            stored.Count(c => c == '/') != 1)
+        {
+            return null;
+        }
+
+        return stored;
     }
 
     internal static string? Validate(long length, string? contentType, string? fileName)

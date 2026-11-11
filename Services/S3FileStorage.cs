@@ -12,8 +12,6 @@ public sealed class S3FileStorage : IFileStorage, IDisposable
 {
     private readonly IAmazonS3 _s3;
     private readonly string _bucket;
-    private readonly string _region;
-    private readonly string _urlPrefix;
     private readonly ILogger<S3FileStorage> _logger;
 
     public S3FileStorage(IConfiguration configuration, ILogger<S3FileStorage> logger)
@@ -21,9 +19,9 @@ public sealed class S3FileStorage : IFileStorage, IDisposable
         var aws = configuration.GetSection("AWS");
         _bucket = aws["BucketName"]
             ?? throw new InvalidOperationException("AWS:BucketName is not configured.");
-        _region = aws["Region"]
+        var regionName = aws["Region"]
             ?? throw new InvalidOperationException("AWS:Region is not configured.");
-        var region = RegionEndpoint.GetBySystemName(_region);
+        var region = RegionEndpoint.GetBySystemName(regionName);
         var accessKey = aws["AccessKey"];
         var secretKey = aws["SecretKey"];
         var sessionToken = aws["SessionToken"];
@@ -41,7 +39,6 @@ public sealed class S3FileStorage : IFileStorage, IDisposable
             _s3 = new AmazonS3Client(region);
         }
 
-        _urlPrefix = $"https://{_bucket}.s3.{_region}.amazonaws.com/";
         _logger = logger;
     }
 
@@ -80,19 +77,32 @@ public sealed class S3FileStorage : IFileStorage, IDisposable
             return new FileSaveResult(false, Error: "Photo upload failed. Try again.");
         }
 
-        return new FileSaveResult(true, $"{_urlPrefix}{key}");
+        return new FileSaveResult(true, key);
     }
 
-    public async Task DeleteIfLocalAsync(string? url)
+    public string? GetReadableUrl(string? storedKey)
     {
-        if (string.IsNullOrWhiteSpace(url) ||
-            !url.StartsWith(_urlPrefix, StringComparison.OrdinalIgnoreCase))
+        var key = LocalFileStorage.NormalizeKey(storedKey);
+        if (key is null)
         {
-            return;
+            return null;
         }
 
-        var key = url[_urlPrefix.Length..];
-        if (string.IsNullOrWhiteSpace(key) || key.Contains("..", StringComparison.Ordinal))
+        // shortcut: 15 min; enough for a page view. Re-sign on each render.
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = _bucket,
+            Key = key,
+            Verb = HttpVerb.GET,
+            Expires = DateTime.UtcNow.AddMinutes(15)
+        };
+        return _s3.GetPreSignedURL(request);
+    }
+
+    public async Task DeleteIfLocalAsync(string? storedKey)
+    {
+        var key = LocalFileStorage.NormalizeKey(storedKey);
+        if (key is null)
         {
             return;
         }

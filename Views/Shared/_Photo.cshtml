@@ -1,9 +1,14 @@
+@using alzheimer_alert_system.Services
 @model string?
-@if (string.IsNullOrWhiteSpace(Model))
+@inject IFileStorage FileStorage
+@{
+    var src = FileStorage.GetReadableUrl(Model);
+}
+@if (string.IsNullOrWhiteSpace(src))
 {
     <span class="text-muted">No photo</span>
 }
 else
 {
-    <img src="@Model" alt="Photo" class="entity-photo" />
+    <img src="@src" alt="Photo" class="entity-photo" />
 }

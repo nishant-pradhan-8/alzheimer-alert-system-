@@ -34,4 +34,8 @@ public interface IAlertRepository
     Task<AlertSubscription?> GetSubscriptionByIdAsync(int id, CancellationToken cancellationToken = default);
 
     Task UpdateSubscriptionAsync(AlertSubscription subscription, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<string>> ListEnabledSubscriberEmailsByAreaAsync(
+        string area,
+        CancellationToken cancellationToken = default);
 }

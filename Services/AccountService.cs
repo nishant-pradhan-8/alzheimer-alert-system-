@@ -10,17 +10,20 @@ public class AccountService : IAccountService
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IAlertService _alerts;
+    private readonly IAlertNotifier _notifier;
     private readonly ILogger<AccountService> _logger;
 
     public AccountService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         IAlertService alerts,
+        IAlertNotifier notifier,
         ILogger<AccountService> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _alerts = alerts;
+        _notifier = notifier;
         _logger = logger;
     }
 
@@ -71,6 +74,12 @@ public class AccountService : IAccountService
         if (string.Equals(model.Role, AppRoles.Volunteer, StringComparison.Ordinal))
         {
             await _alerts.EnsureDefaultSubscriptionAsync(user.Id, user.Area);
+        }
+
+        // Caregiver + Volunteer only reach here; SNS confirm email (fire-and-forget).
+        if (!string.IsNullOrWhiteSpace(user.Email))
+        {
+            await _notifier.SubscribeAsync(user.Email);
         }
 
         await _signInManager.SignInAsync(user, isPersistent: false);

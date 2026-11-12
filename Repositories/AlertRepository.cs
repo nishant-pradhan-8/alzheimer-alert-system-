@@ -156,5 +156,32 @@ public class AlertRepository : IAlertRepository
         await _db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<string>> ListEnabledSubscriberEmailsByAreaAsync(
+        string area,
+        CancellationToken cancellationToken = default)
+    {
+        var normalized = NormalizeArea(area);
+        if (normalized.Length == 0)
+        {
+            return [];
+        }
+
+        return await _db.AlertSubscriptions
+            .AsNoTracking()
+            .Where(s =>
+                s.IsEnabled
+                && s.Channel == AlertChannels.Email
+                && s.Area.ToLower() == normalized.ToLower())
+            .Join(
+                _db.Users,
+                s => s.VolunteerId,
+                u => u.Id,
+                (_, u) => u.Email)
+            .Where(email => email != null && email != "")
+            .Select(email => email!)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
+
     private static string NormalizeArea(string area) => area.Trim();
 }

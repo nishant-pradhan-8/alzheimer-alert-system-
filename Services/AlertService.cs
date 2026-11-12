@@ -3,6 +3,7 @@ using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
 using alzheimer_alert_system.ViewModels.Cases;
 using alzheimer_alert_system.ViewModels.Volunteer;
+using Microsoft.AspNetCore.Identity;
 
 namespace alzheimer_alert_system.Services;
 
@@ -11,17 +12,23 @@ public class AlertService : IAlertService
     private readonly IAlertRepository _alerts;
     private readonly ICaseRepository _cases;
     private readonly IFileStorage _files;
+    private readonly IAlertNotifier _notifier;
+    private readonly UserManager<ApplicationUser> _users;
     private readonly ILogger<AlertService> _logger;
 
     public AlertService(
         IAlertRepository alerts,
         ICaseRepository cases,
         IFileStorage files,
+        IAlertNotifier notifier,
+        UserManager<ApplicationUser> users,
         ILogger<AlertService> logger)
     {
         _alerts = alerts;
         _cases = cases;
         _files = files;
+        _notifier = notifier;
+        _users = users;
         _logger = logger;
     }
 
@@ -46,7 +53,65 @@ public class AlertService : IAlertService
             alert.Id,
             caseId,
             alert.Area);
+
+        await NotifyApprovalAsync(caseId, alert.Area, alert.Message);
     }
+
+    private async Task NotifyApprovalAsync(int caseId, string area, string alertMessage)
+    {
+        var missingCase = await _cases.GetByIdWithDetailsAsync(caseId);
+        var patientName = missingCase?.Patient?.Name?.Trim();
+        if (string.IsNullOrEmpty(patientName))
+        {
+            patientName = "a patient";
+        }
+
+        var location = missingCase is not null
+            ? NepalLocationCatalog.FormatCase(missingCase)
+            : area;
+
+        // email → item; caregiver message wins if they also watch the area
+        var byEmail = new Dictionary<string, AlertNotifyItem>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var email in await _alerts.ListEnabledSubscriberEmailsByAreaAsync(area))
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                continue;
+            }
+
+            byEmail[email.Trim()] = new AlertNotifyItem(
+                email.Trim(),
+                TruncateSubject($"Missing person alert — {area}"),
+                $"{patientName} was reported missing near {location}. " +
+                $"The case is now active in your watched area ({area}). {alertMessage}");
+        }
+
+        var caregiverId = missingCase?.Patient?.CaregiverId;
+        if (!string.IsNullOrWhiteSpace(caregiverId))
+        {
+            var caregiver = await _users.FindByIdAsync(caregiverId);
+            var caregiverEmail = caregiver?.Email?.Trim();
+            if (!string.IsNullOrWhiteSpace(caregiverEmail))
+            {
+                byEmail[caregiverEmail] = new AlertNotifyItem(
+                    caregiverEmail,
+                    TruncateSubject("Your missing person report is live"),
+                    $"Your report for {patientName} was approved by Authority and is now live. " +
+                    $"Volunteers watching {area} have been notified.");
+            }
+        }
+
+        if (byEmail.Count == 0)
+        {
+            return;
+        }
+
+        await _notifier.NotifyAsync(byEmail.Values.ToList());
+    }
+
+    private static string TruncateSubject(string subject) =>
+        subject.Length <= 100 ? subject : subject[..100];
 
     public async Task EnsureDefaultSubscriptionAsync(string volunteerId, string? profileArea)
     {

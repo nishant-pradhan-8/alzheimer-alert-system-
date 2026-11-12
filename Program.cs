@@ -60,6 +60,25 @@ else
 {
     builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
 }
+
+var alertServiceBaseUrl = builder.Configuration["AlertService:BaseUrl"];
+if (!string.IsNullOrWhiteSpace(alertServiceBaseUrl))
+{
+    builder.Services.AddHttpClient<IAlertNotifier, AlertServiceHttpClient>(client =>
+    {
+        client.BaseAddress = new Uri(alertServiceBaseUrl.TrimEnd('/') + "/");
+        var apiKey = builder.Configuration["AlertService:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            client.DefaultRequestHeaders.Add("x-api-key", apiKey);
+        }
+    });
+}
+else
+{
+    builder.Services.AddScoped<IAlertNotifier, NoOpAlertNotifier>();
+}
+
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<ICaseRepository, CaseRepository>();

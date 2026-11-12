@@ -13,6 +13,7 @@ public class AlertService : IAlertService
     private readonly ICaseRepository _cases;
     private readonly IFileStorage _files;
     private readonly IAlertNotifier _notifier;
+    private readonly ISightingSubmitter _sightings;
     private readonly UserManager<ApplicationUser> _users;
     private readonly ILogger<AlertService> _logger;
 
@@ -21,6 +22,7 @@ public class AlertService : IAlertService
         ICaseRepository cases,
         IFileStorage files,
         IAlertNotifier notifier,
+        ISightingSubmitter sightings,
         UserManager<ApplicationUser> users,
         ILogger<AlertService> logger)
     {
@@ -28,6 +30,7 @@ public class AlertService : IAlertService
         _cases = cases;
         _files = files;
         _notifier = notifier;
+        _sightings = sightings;
         _users = users;
         _logger = logger;
     }
@@ -369,44 +372,26 @@ public class AlertService : IAlertService
             return new SightingResult(false, "Choose a valid province, district, and municipality.");
         }
 
-        var now = DateTime.UtcNow;
         var detail = string.IsNullOrWhiteSpace(model.Location) ? null : model.Location.Trim();
-        var sighting = new Sighting
-        {
-            CaseId = model.CaseId,
-            ReporterId = volunteerId,
-            Province = province,
-            District = district,
-            Municipality = municipality,
-            Location = detail,
-            Description = model.Description.Trim(),
-            PhotoUrl = photoUrl,
-            SeenAt = seenAtUtc,
-            Status = SightingStatus.Pending,
-            CreatedAt = now,
-            UpdatedAt = now,
-            CreatedBy = volunteerId,
-            UpdatedBy = volunteerId
-        };
-
-        await _cases.AddSightingAsync(sighting);
-        await _cases.AddUpdateAsync(
-            SightingWorkflow.CreateUnverifiedTimelineEntry(
-                model.CaseId,
-                SightingWorkflow.PlaceLabel(sighting),
-                volunteerId,
-                now));
+        var queued = await _sightings.EnqueueAsync(new SightingEnqueueRequest(
+            model.CaseId,
+            volunteerId,
+            province,
+            district,
+            municipality,
+            detail,
+            model.Description.Trim(),
+            photoUrl,
+            seenAtUtc,
+            volunteerId));
 
         _logger.LogInformation(
-            "Volunteer {VolunteerId} submitted sighting {SightingId} on case {CaseId}",
+            "Volunteer {VolunteerId} submitted sighting on case {CaseId}: {Succeeded}",
             volunteerId,
-            sighting.Id,
-            model.CaseId);
+            model.CaseId,
+            queued.Succeeded);
 
-        return new SightingResult(
-            true,
-            "Sighting posted as unverified. Thank you for helping.",
-            sighting.Id);
+        return new SightingResult(queued.Succeeded, queued.Message, queued.SightingId);
     }
 
     public async Task<VolunteerSightingHistoryViewModel> ListMySightingsAsync(string volunteerId)

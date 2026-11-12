@@ -79,6 +79,24 @@ else
     builder.Services.AddScoped<IAlertNotifier, NoOpAlertNotifier>();
 }
 
+var sightingServiceBaseUrl = builder.Configuration["SightingService:BaseUrl"];
+if (!string.IsNullOrWhiteSpace(sightingServiceBaseUrl))
+{
+    builder.Services.AddHttpClient<ISightingSubmitter, SightingServiceHttpClient>(client =>
+    {
+        client.BaseAddress = new Uri(sightingServiceBaseUrl.TrimEnd('/') + "/");
+        var apiKey = builder.Configuration["SightingService:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            client.DefaultRequestHeaders.Add("x-api-key", apiKey);
+        }
+    });
+}
+else
+{
+    builder.Services.AddScoped<ISightingSubmitter, LocalSightingSubmitter>();
+}
+
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<ICaseRepository, CaseRepository>();

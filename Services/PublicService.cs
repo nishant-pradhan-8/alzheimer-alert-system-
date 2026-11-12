@@ -13,6 +13,7 @@ public class PublicService : IPublicService
     private readonly IFoundReportRepository _foundReports;
     private readonly IArticleRepository _articles;
     private readonly IFileStorage _files;
+    private readonly ISightingSubmitter _sightings;
     private readonly ILogger<PublicService> _logger;
 
     public PublicService(
@@ -21,6 +22,7 @@ public class PublicService : IPublicService
         IFoundReportRepository foundReports,
         IArticleRepository articles,
         IFileStorage files,
+        ISightingSubmitter sightings,
         ILogger<PublicService> logger)
     {
         _alerts = alerts;
@@ -28,6 +30,7 @@ public class PublicService : IPublicService
         _foundReports = foundReports;
         _articles = articles;
         _files = files;
+        _sightings = sightings;
         _logger = logger;
     }
 
@@ -153,43 +156,25 @@ public class PublicService : IPublicService
             return new PublicActionResult(false, "Choose a valid province, district, and municipality.");
         }
 
-        var now = DateTime.UtcNow;
         var detail = string.IsNullOrWhiteSpace(model.Location) ? null : model.Location.Trim();
-        var sighting = new Sighting
-        {
-            CaseId = model.CaseId,
-            ReporterId = null,
-            Province = province,
-            District = district,
-            Municipality = municipality,
-            Location = detail,
-            Description = model.Description.Trim(),
-            PhotoUrl = photoUrl,
-            SeenAt = seenAtUtc,
-            Status = SightingStatus.Pending,
-            CreatedAt = now,
-            UpdatedAt = now,
-            CreatedBy = PublicActors.Anonymous,
-            UpdatedBy = PublicActors.Anonymous
-        };
-
-        await _cases.AddSightingAsync(sighting);
-        await _cases.AddUpdateAsync(
-            SightingWorkflow.CreateUnverifiedTimelineEntry(
-                model.CaseId,
-                SightingWorkflow.PlaceLabel(sighting),
-                PublicActors.Anonymous,
-                now));
+        var queued = await _sightings.EnqueueAsync(new SightingEnqueueRequest(
+            model.CaseId,
+            ReporterId: null,
+            province,
+            district,
+            municipality,
+            detail,
+            model.Description.Trim(),
+            photoUrl,
+            seenAtUtc,
+            PublicActors.Anonymous));
 
         _logger.LogInformation(
-            "Anonymous public sighting {SightingId} submitted on case {CaseId}",
-            sighting.Id,
-            model.CaseId);
+            "Anonymous public sighting submitted on case {CaseId}: {Succeeded}",
+            model.CaseId,
+            queued.Succeeded);
 
-        return new PublicActionResult(
-            true,
-            "Thank you. Your sighting was posted as unverified for review.",
-            sighting.Id);
+        return new PublicActionResult(queued.Succeeded, queued.Message, queued.SightingId);
     }
 
     public async Task<PublicActionResult> SubmitFoundReportAsync(PublicFoundReportViewModel model)

@@ -43,10 +43,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IAccountService, AccountService>();
-var awsBucket = builder.Configuration["AWS:BucketName"];
-if (!string.IsNullOrWhiteSpace(awsBucket))
+var photoServiceBaseUrl = builder.Configuration["PhotoService:BaseUrl"];
+if (!string.IsNullOrWhiteSpace(photoServiceBaseUrl))
 {
-    builder.Services.AddSingleton<IFileStorage, S3FileStorage>();
+    builder.Services.AddHttpClient<IFileStorage, PhotoServiceFileStorage>(client =>
+    {
+        client.BaseAddress = new Uri(photoServiceBaseUrl.TrimEnd('/') + "/");
+        var apiKey = builder.Configuration["PhotoService:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            client.DefaultRequestHeaders.Add("x-api-key", apiKey);
+        }
+    });
 }
 else
 {

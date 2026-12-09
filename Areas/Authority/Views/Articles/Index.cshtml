@@ -24,21 +24,23 @@
     }
     else
     {
-        <ul class="auth-queue-list auth-queue-list-full">
+        <ul class="auth-queue-list auth-card-grid">
             @foreach (var article in Model)
             {
                 <li>
-                    <a asp-action="Edit" asp-route-id="@article.Id">
-                        <span class="case-status status-@(article.IsPublished ? "verified" : "pending")">
-                            @(article.IsPublished ? "Published" : "Draft")
-                        </span>
-                        <span class="patient-name">@article.Title</span>
-                        <span class="patient-meta">
-                            @if (article.IsPublished && article.PublishedAt.HasValue)
-                            {
-                                <text>Published @article.PublishedAt.Value.ToLocalTime().ToString("g") · </text>
-                            }
-                            Updated @article.UpdatedAt.ToLocalTime().ToString("g")
+                    <a class="auth-card auth-card-text" asp-action="Edit" asp-route-id="@article.Id">
+                        <span class="patient-card-body">
+                            <span class="case-status status-@(article.IsPublished ? "verified" : "pending")">
+                                @(article.IsPublished ? "Published" : "Draft")
+                            </span>
+                            <span class="patient-name">@article.Title</span>
+                            <span class="patient-meta">
+                                @if (article.IsPublished && article.PublishedAt.HasValue)
+                                {
+                                    <text>Published @article.PublishedAt.Value.ToLocalTime().ToString("g") · </text>
+                                }
+                                Updated @article.UpdatedAt.ToLocalTime().ToString("g")
+                            </span>
                         </span>
                     </a>
                 </li>

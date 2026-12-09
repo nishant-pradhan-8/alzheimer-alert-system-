@@ -6,6 +6,8 @@ public class PendingReportListItemViewModel
 
     public string PatientName { get; set; } = string.Empty;
 
+    public string? PhotoUrl { get; set; }
+
     public string LastSeenLocation { get; set; } = string.Empty;
 
     public DateTime LastSeenTime { get; set; }

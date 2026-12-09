@@ -185,7 +185,8 @@ public class PatientService : IPatientService
             Name = patient.Name,
             Age = patient.Age,
             Gender = patient.Gender,
-            PhotoUrl = patient.PhotoUrl
+            PhotoUrl = patient.PhotoUrl,
+            EmergencyContact = patient.EmergencyContact
         };
 
     private static string? NormalizeOptional(string? value) =>

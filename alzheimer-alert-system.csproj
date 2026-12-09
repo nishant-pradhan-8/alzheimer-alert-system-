@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>alzheimer_alert_system</RootNamespace>
     <UserSecretsId>b15656a0-4404-4ea8-baff-4306a1583b18</UserSecretsId>
+    <!-- Runtime uploads must not trigger hot reload (dotnet/aspnetcore#67052) -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot/uploads/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

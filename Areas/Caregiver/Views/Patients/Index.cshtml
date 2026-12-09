@@ -21,17 +21,29 @@
     }
     else
     {
-        <ul class="patient-roster patient-roster-full">
+        <ul class="patient-roster patient-roster-cards">
             @foreach (var patient in Model.Patients)
             {
                 <li>
-                    <a asp-action="Details" asp-route-id="@patient.Id">
-                        <span class="patient-name">@patient.Name</span>
-                        <span class="patient-meta">@patient.Age · @patient.Gender</span>
+                    <a class="patient-card" asp-action="Details" asp-route-id="@patient.Id">
                         @if (!string.IsNullOrWhiteSpace(patient.PhotoUrl))
                         {
-                            <partial name="_Photo" model="patient.PhotoUrl" />
+                            <span class="patient-card-photo">
+                                <partial name="_Photo" model="patient.PhotoUrl" />
+                            </span>
                         }
+                        else
+                        {
+                            <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                        }
+                        <span class="patient-card-body">
+                            <span class="patient-name">@patient.Name</span>
+                            <span class="patient-meta">@patient.Age · @patient.Gender</span>
+                            @if (!string.IsNullOrWhiteSpace(patient.EmergencyContact))
+                            {
+                                <span class="patient-card-contact">@patient.EmergencyContact</span>
+                            }
+                        </span>
                     </a>
                 </li>
             }

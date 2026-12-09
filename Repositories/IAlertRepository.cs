@@ -16,6 +16,7 @@ public interface IAlertRepository
         string? searchName = null,
         string? province = null,
         string? district = null,
+        string? municipality = null,
         CancellationToken cancellationToken = default);
 
     Task<Alert?> GetActiveByCaseIdAsync(int caseId, CancellationToken cancellationToken = default);

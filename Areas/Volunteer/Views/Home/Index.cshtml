@@ -35,37 +35,39 @@
     }
     else
     {
-        <ol class="vol-alert-rail">
+        <ul class="vol-alert-rail vol-card-grid">
             @foreach (var alert in Model.Alerts)
             {
                 <li>
-                    <a class="vol-alert-row"
+                    <a class="vol-card"
                        asp-area="Volunteer"
                        asp-controller="Cases"
                        asp-action="Details"
                        asp-route-id="@alert.CaseId">
-                        <div class="vol-alert-main">
-                            @if (!string.IsNullOrWhiteSpace(alert.PhotoUrl))
-                            {
-                                <span class="alert-photo-thumb">
-                                    <partial name="_Photo" model="alert.PhotoUrl" />
-                                </span>
-                            }
-                            <p class="vol-alert-name">@alert.PatientName</p>
-                            <p class="vol-alert-meta">
+                        @if (!string.IsNullOrWhiteSpace(alert.PhotoUrl))
+                        {
+                            <span class="patient-card-photo">
+                                <partial name="_Photo" model="alert.PhotoUrl" />
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                        }
+                        <span class="patient-card-body">
+                            <span class="vol-alert-area">@alert.Area</span>
+                            <span class="patient-name">@alert.PatientName</span>
+                            <span class="patient-meta">
                                 @alert.PatientAge · @alert.PatientGender ·
                                 <span class="case-status status-@alert.Status.ToString().ToLowerInvariant()">@alert.Status</span>
-                            </p>
-                            <p class="vol-alert-place">Last seen: @alert.LastSeenLocation</p>
-                            <p class="vol-alert-message">@alert.Message</p>
-                        </div>
-                        <div class="vol-alert-side">
-                            <span class="vol-alert-area">@alert.Area</span>
-                            <time datetime="@alert.SentAt.ToString("o")">@alert.SentAt.ToLocalTime().ToString("g")</time>
-                        </div>
+                            </span>
+                            <span class="patient-meta">Last seen: @alert.LastSeenLocation</span>
+                            <span class="vol-card-message">@alert.Message</span>
+                            <time class="vol-card-time" datetime="@alert.SentAt.ToString("o")">@alert.SentAt.ToLocalTime().ToString("g")</time>
+                        </span>
                     </a>
                 </li>
             }
-        </ol>
+        </ul>
     }
 </section>

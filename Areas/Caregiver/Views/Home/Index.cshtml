@@ -29,9 +29,21 @@
                     @foreach (var patient in Model.Patients.Take(5))
                     {
                         <li>
-                            <a asp-area="Caregiver" asp-controller="Patients" asp-action="Details" asp-route-id="@patient.Id">
-                                <span class="patient-name">@patient.Name</span>
-                                <span class="patient-meta">@patient.Age · @patient.Gender</span>
+                            <a class="patient-roster-row" asp-area="Caregiver" asp-controller="Patients" asp-action="Details" asp-route-id="@patient.Id">
+                                <span class="patient-roster-copy">
+                                    <span class="patient-name">@patient.Name</span>
+                                    <span class="patient-meta">@patient.Age · @patient.Gender</span>
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(patient.PhotoUrl))
+                                {
+                                    <span class="patient-roster-photo">
+                                        <partial name="_Photo" model="patient.PhotoUrl" />
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="patient-roster-photo patient-roster-photo-empty" aria-hidden="true"></span>
+                                }
                             </a>
                         </li>
                     }

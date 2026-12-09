@@ -24,39 +24,43 @@
     }
     else
     {
-        <ul class="vol-history-rail">
+        <ul class="vol-history-rail vol-card-grid">
             @foreach (var item in Model.Sightings)
             {
                 <li>
-                    <div class="vol-history-main">
-                        <div class="sighting-head">
-                            <span class="case-status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
-                            <time datetime="@item.SeenAt.ToString("o")">Seen @item.SeenAt.ToLocalTime().ToString("g")</time>
-                        </div>
-                        <p class="vol-alert-name">@item.PatientName</p>
-                        <p class="sighting-place">@item.Location</p>
-                        <p class="sighting-body">@item.Description</p>
+                    <article class="vol-card vol-card-static">
                         @if (!string.IsNullOrWhiteSpace(item.PhotoUrl))
                         {
-                            <p class="sighting-photo">
+                            <span class="patient-card-photo">
                                 <partial name="_Photo" model="item.PhotoUrl" />
-                            </p>
-                        }
-                    </div>
-                    <div class="vol-history-side">
-                        @if (item.CaseIsOpen)
-                        {
-                            <a class="btn btn-outline-primary btn-sm"
-                               asp-area="Volunteer"
-                               asp-controller="Cases"
-                               asp-action="Details"
-                               asp-route-id="@item.CaseId">View case</a>
+                            </span>
                         }
                         else
                         {
-                            <span class="vol-history-closed">Case closed</span>
+                            <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
                         }
-                    </div>
+                        <div class="patient-card-body">
+                            <span class="case-status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
+                            <span class="patient-name">@item.PatientName</span>
+                            <span class="patient-meta">@item.Location</span>
+                            <span class="vol-card-message">@item.Description</span>
+                            <time class="vol-card-time" datetime="@item.SeenAt.ToString("o")">Seen @item.SeenAt.ToLocalTime().ToString("g")</time>
+                            <div class="vol-card-actions">
+                                @if (item.CaseIsOpen)
+                                {
+                                    <a class="btn btn-outline-primary btn-sm"
+                                       asp-area="Volunteer"
+                                       asp-controller="Cases"
+                                       asp-action="Details"
+                                       asp-route-id="@item.CaseId">View case</a>
+                                }
+                                else
+                                {
+                                    <span class="vol-history-closed">Case closed</span>
+                                }
+                            </div>
+                        </div>
+                    </article>
                 </li>
             }
         </ul>

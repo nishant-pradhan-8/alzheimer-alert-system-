@@ -63,6 +63,7 @@ public class AlertRepository : IAlertRepository
         string? searchName = null,
         string? province = null,
         string? district = null,
+        string? municipality = null,
         CancellationToken cancellationToken = default)
     {
         var alerts = await _db.Alerts
@@ -82,7 +83,20 @@ public class AlertRepository : IAlertRepository
                 a.Case?.Patient?.Name.Contains(needle, StringComparison.OrdinalIgnoreCase) == true);
         }
 
-        if (!string.IsNullOrWhiteSpace(district))
+        if (!string.IsNullOrWhiteSpace(municipality))
+        {
+            var needle = municipality.Trim();
+            filtered = filtered.Where(a =>
+                string.Equals(a.Case?.LastSeenMunicipality?.Trim(), needle, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(district))
+            {
+                var districtNeedle = district.Trim();
+                filtered = filtered.Where(a =>
+                    string.Equals(a.Case?.LastSeenDistrict?.Trim(), districtNeedle, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(district))
         {
             var needle = NormalizeArea(district);
             filtered = filtered.Where(a =>

@@ -21,15 +21,27 @@
     }
     else
     {
-        <ul class="auth-queue-list auth-queue-list-full">
+        <ul class="auth-queue-list auth-card-grid">
             @foreach (var sighting in Model)
             {
                 <li>
-                    <a asp-action="Details" asp-route-id="@sighting.Id">
-                        <span class="case-status status-pending">Pending</span>
-                        <span class="patient-name">@sighting.PatientName</span>
-                        <span class="patient-meta">@sighting.Location · seen @sighting.SeenAt.ToLocalTime().ToString("g")</span>
-                        <span class="patient-meta">Case #@sighting.CaseId · submitted @sighting.CreatedAt.ToLocalTime().ToString("g")</span>
+                    <a class="auth-card" asp-action="Details" asp-route-id="@sighting.Id">
+                        @if (!string.IsNullOrWhiteSpace(sighting.PhotoUrl))
+                        {
+                            <span class="patient-card-photo">
+                                <partial name="_Photo" model="sighting.PhotoUrl" />
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                        }
+                        <span class="patient-card-body">
+                            <span class="case-status status-pending">Pending</span>
+                            <span class="patient-name">@sighting.PatientName</span>
+                            <span class="patient-meta">@sighting.Location · seen @sighting.SeenAt.ToLocalTime().ToString("g")</span>
+                            <span class="patient-meta">Case #@sighting.CaseId · submitted @sighting.CreatedAt.ToLocalTime().ToString("g")</span>
+                        </span>
                     </a>
                 </li>
             }

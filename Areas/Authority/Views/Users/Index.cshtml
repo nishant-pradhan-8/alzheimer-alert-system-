@@ -21,11 +21,12 @@
     }
     else
     {
-        <ul class="auth-user-list" aria-label="Registered users">
+        <ul class="auth-user-list auth-card-grid" aria-label="Registered users">
             @foreach (var user in Model)
             {
-                <li class="auth-user-row@(user.IsDeactivated ? " is-deactivated" : "")">
-                    <div class="auth-user-main">
+                <li class="auth-card auth-card-static@(user.IsDeactivated ? " is-deactivated" : "")">
+                    <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                    <div class="patient-card-body">
                         <p class="patient-name">
                             @user.FullName
                             @if (user.IsSelf)
@@ -43,47 +44,47 @@
                                 @(user.IsDeactivated ? "Deactivated" : "Active")
                             </span>
                         </p>
-                    </div>
 
-                    <div class="auth-user-actions">
-                        <form asp-action="ChangeRole" method="post" class="auth-role-form">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="UserId" value="@user.RoleForm.UserId" />
-                            <label class="visually-hidden" for="role-@user.Id">Role for @user.FullName</label>
-                            <select id="role-@user.Id" name="Role" class="form-select form-select-sm" @(user.IsDeactivated ? "disabled" : null)>
-                                @foreach (var role in AppRoles.All)
-                                {
-                                    if (role == user.Role)
+                        <div class="auth-user-actions">
+                            <form asp-action="ChangeRole" method="post" class="auth-role-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="UserId" value="@user.RoleForm.UserId" />
+                                <label class="visually-hidden" for="role-@user.Id">Role for @user.FullName</label>
+                                <select id="role-@user.Id" name="Role" class="form-select form-select-sm" @(user.IsDeactivated ? "disabled" : null)>
+                                    @foreach (var role in AppRoles.All)
                                     {
-                                        <option value="@role" selected>@role</option>
+                                        if (role == user.Role)
+                                        {
+                                            <option value="@role" selected>@role</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@role">@role</option>
+                                        }
                                     }
-                                    else
-                                    {
-                                        <option value="@role">@role</option>
-                                    }
-                                }
-                            </select>
-                            <button type="submit" class="btn btn-outline-primary btn-sm" @(user.IsDeactivated ? "disabled" : null)>
-                                Save role
-                            </button>
-                        </form>
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary btn-sm" @(user.IsDeactivated ? "disabled" : null)>
+                                    Save role
+                                </button>
+                            </form>
 
-                        @if (user.IsDeactivated)
-                        {
-                            <form asp-action="Reactivate" method="post" class="inline-form">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@user.Id" />
-                                <button type="submit" class="btn btn-primary btn-sm">Reactivate</button>
-                            </form>
-                        }
-                        else if (!user.IsSelf)
-                        {
-                            <form asp-action="Deactivate" method="post" class="inline-form">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@user.Id" />
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
-                            </form>
-                        }
+                            @if (user.IsDeactivated)
+                            {
+                                <form asp-action="Reactivate" method="post" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <button type="submit" class="btn btn-primary btn-sm">Reactivate</button>
+                                </form>
+                            }
+                            else if (!user.IsSelf)
+                            {
+                                <form asp-action="Deactivate" method="post" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                                </form>
+                            }
+                        </div>
                     </div>
                 </li>
             }

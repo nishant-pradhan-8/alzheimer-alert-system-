@@ -6,6 +6,8 @@ public class FoundReportListItemViewModel
 
     public string Location { get; set; } = string.Empty;
 
+    public string? PhotoUrl { get; set; }
+
     public string DescriptionPreview { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }

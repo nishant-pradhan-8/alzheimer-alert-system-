@@ -13,4 +13,6 @@ public class PatientListItemViewModel
     public Gender Gender { get; set; }
 
     public string? PhotoUrl { get; set; }
+
+    public string? EmergencyContact { get; set; }
 }

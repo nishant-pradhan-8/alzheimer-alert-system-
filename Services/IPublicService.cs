@@ -6,7 +6,7 @@ public record PublicActionResult(bool Succeeded, string Message, int? Id = null)
 
 public interface IPublicService
 {
-    Task<PublicAlertIndexViewModel> GetAlertsAsync(string? search, string? province, string? district);
+    Task<PublicAlertIndexViewModel> GetAlertsAsync(string? search, string? province, string? district, string? municipality);
 
     Task<PublicCaseDetailsViewModel?> GetCaseDetailsAsync(int caseId);
 

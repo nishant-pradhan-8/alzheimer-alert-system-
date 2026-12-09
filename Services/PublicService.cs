@@ -31,15 +31,20 @@ public class PublicService : IPublicService
         _logger = logger;
     }
 
-    public async Task<PublicAlertIndexViewModel> GetAlertsAsync(string? search, string? province, string? district)
+    public async Task<PublicAlertIndexViewModel> GetAlertsAsync(
+        string? search,
+        string? province,
+        string? district,
+        string? municipality)
     {
-        var alerts = await _alerts.ListActiveAsync(search, province, district);
+        var alerts = await _alerts.ListActiveAsync(search, province, district, municipality);
 
         return new PublicAlertIndexViewModel
         {
             Search = search?.Trim(),
             Province = province?.Trim(),
             District = district?.Trim(),
+            Municipality = municipality?.Trim(),
             Alerts = alerts.Select(ToAlertItem).ToList()
         };
     }

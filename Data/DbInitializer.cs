@@ -99,11 +99,9 @@ public static class DbInitializer
         db.AwarenessArticles.AddRange(
             new AwarenessArticle
             {
-                Title = "What to do if someone with Alzheimer's goes missing",
-                Content =
-                    "Stay calm and search familiar places first — temples, tea shops, parks, and routes they walk every day. " +
-                    "Call people who know them, then file a missing report in SafeReturn so nearby volunteers can help. " +
-                    "Keep a recent photo, clothing description, and emergency contacts ready before you need them.",
+               Title = "What to do if someone with Alzheimer's goes missing",
+               Content =
+                 "If a person with Alzheimer's goes missing, stay calm and act quickly. People with Alzheimer's may become confused, forget familiar places, or wander away without realizing where they are going. Start by checking nearby familiar places such as temples, tea shops, parks, neighbors' homes, and routes they usually walk. Contact family members, friends, neighbors, and people who regularly interact with the person to ask whether they have seen them. Inform the local police or emergency services immediately and provide the person's recent photograph, name, age, physical appearance, and last known location. File a missing-person report in SafeReturn so nearby volunteers can receive the alert and help search for the person. Share accurate details about the person's clothing, any medical identification, and other important information that may help people recognize them. Keep recent photographs, clothing descriptions, and emergency contact numbers prepared in advance. Once the person is found, ensure they are safe, provide reassurance, and seek medical attention if needed. Taking quick action, informing the right people, and using SafeReturn can help improve the chances of finding a missing person safely.",
                 PublishedAt = now.AddDays(-3),
                 CreatedAt = now.AddDays(-3),
                 UpdatedAt = now.AddDays(-3),

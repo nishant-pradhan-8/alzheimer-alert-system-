@@ -10,6 +10,8 @@ public class CaseListItemViewModel
 
     public string PatientName { get; set; } = string.Empty;
 
+    public string? PatientPhotoUrl { get; set; }
+
     public CaseStatus Status { get; set; }
 
     public string LastSeenLocation { get; set; } = string.Empty;

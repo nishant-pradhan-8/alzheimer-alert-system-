@@ -38,6 +38,13 @@
                     <option value="">All districts</option>
                 </select>
             </div>
+            <div>
+                <label asp-for="Municipality" class="form-label"></label>
+                <select asp-for="Municipality" class="form-select" data-location-municipality data-empty-label="All municipalities"
+                        data-selected="@Model.Municipality">
+                    <option value="">All municipalities</option>
+                </select>
+            </div>
         </div>
         <div class="pub-filter-actions">
             <button type="submit" class="btn btn-primary">Search alerts</button>
@@ -74,36 +81,45 @@
         <ol class="pub-alert-rail">
             @foreach (var alert in Model.Alerts)
             {
+                var daysAgo = (DateTime.Now.Date - alert.LastSeenTime.ToLocalTime().Date).Days;
+                var reportedLabel = daysAgo switch
+                {
+                    0 => "Reported today",
+                    1 => "Reported yesterday",
+                    _ => $"Reported {daysAgo} days ago"
+                };
                 <li>
-                    @{
-                        var hasPhoto = !string.IsNullOrWhiteSpace(alert.PhotoUrl);
-                    }
-                    <a class="pub-alert-row@(hasPhoto ? " has-photo" : null)"
+                    <a class="pub-alert-card"
                        asp-area="Public"
                        asp-controller="Cases"
                        asp-action="Details"
                        asp-route-id="@alert.CaseId">
+                        <span class="pub-alert-photo" aria-hidden="true">
+                            <partial name="_Photo" model="alert.PhotoUrl" />
+                        </span>
                         <div class="pub-alert-body">
-                            <div class="pub-alert-main">
-                                <p class="pub-alert-name">@alert.PatientName</p>
-                                <p class="pub-alert-meta">
-                                    @alert.PatientAge · @alert.PatientGender ·
-                                    <span class="case-status status-@alert.Status.ToString().ToLowerInvariant()">@alert.Status</span>
-                                </p>
-                                <p class="pub-alert-place">Last seen: @alert.LastSeenLocation</p>
-                                <p class="pub-alert-message">@alert.Message</p>
+                            <div class="pub-alert-title">
+                                <h2 class="pub-alert-name">@alert.PatientName</h2>
+                                <span class="pub-alert-badge case-status status-@alert.Status.ToString().ToLowerInvariant()">
+                                    <span class="pub-alert-badge-dot" aria-hidden="true"></span>
+                                    @alert.Status
+                                </span>
                             </div>
-                            <div class="pub-alert-side">
-                                <span class="pub-alert-area">@alert.Area</span>
-                                <time datetime="@alert.SentAt.ToString("o")">@alert.SentAt.ToLocalTime().ToString("g")</time>
+                            <p class="pub-alert-meta">
+                                Age @alert.PatientAge · @alert.PatientGender · @reportedLabel
+                            </p>
+                            <p class="pub-alert-place">
+                                <svg class="pub-alert-pin" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                                    <path fill="currentColor" d="M8 0a5.5 5.5 0 0 0-5.5 5.5C2.5 9.4 8 16 8 16s5.5-6.6 5.5-10.5A5.5 5.5 0 0 0 8 0zm0 7.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                                </svg>
+                                <span>@alert.LastSeenLocation</span>
+                            </p>
+                            <p class="pub-alert-message">@alert.Message</p>
+                            <div class="pub-alert-foot">
+                                <time datetime="@alert.SentAt.ToString("o")">@alert.SentAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</time>
+                                <span class="pub-alert-cta">View case →</span>
                             </div>
                         </div>
-                        @if (hasPhoto)
-                        {
-                            <span class="pub-alert-photo" aria-hidden="true">
-                                <partial name="_Photo" model="alert.PhotoUrl" />
-                            </span>
-                        }
                     </a>
                 </li>
             }

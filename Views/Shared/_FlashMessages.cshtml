@@ -4,14 +4,24 @@
 }
 @if (!string.IsNullOrWhiteSpace(success) || !string.IsNullOrWhiteSpace(error))
 {
-    <div class="flash-stack" role="status" aria-live="polite">
+    <div class="toast-container position-fixed top-0 end-0 p-3 flash-stack">
         @if (!string.IsNullOrWhiteSpace(success))
         {
-            <div class="alert alert-success">@success</div>
+            <div class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite" data-bs-delay="4000">
+                <div class="d-flex">
+                    <div class="toast-body">@success</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
         }
         @if (!string.IsNullOrWhiteSpace(error))
         {
-            <div class="alert alert-danger">@error</div>
+            <div class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive" data-bs-autohide="false">
+                <div class="d-flex">
+                    <div class="toast-body">@error</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
         }
     </div>
 }

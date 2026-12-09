@@ -311,6 +311,7 @@ public class CaseService : ICaseService
             Id = missingCase.Id,
             PatientId = missingCase.PatientId,
             PatientName = missingCase.Patient?.Name ?? "Unknown",
+            PatientPhotoUrl = missingCase.Patient?.PhotoUrl,
             Status = missingCase.Status,
             LastSeenLocation = NepalLocationCatalog.FormatCase(missingCase),
             LastSeenTime = missingCase.LastSeenTime,

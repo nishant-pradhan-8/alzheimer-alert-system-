@@ -183,6 +183,7 @@ public class AuthorityService : IAuthorityService
             Id = s.Id,
             CaseId = s.CaseId,
             PatientName = s.Case?.Patient?.Name ?? "Unknown",
+            PhotoUrl = s.PhotoUrl ?? s.Case?.Patient?.PhotoUrl,
             Location = SightingWorkflow.PlaceLabel(s),
             SeenAt = s.SeenAt,
             CreatedAt = s.CreatedAt
@@ -344,6 +345,7 @@ public class AuthorityService : IAuthorityService
             {
                 Id = c.Id,
                 PatientName = c.Patient?.Name ?? "Unknown",
+                PhotoUrl = c.Patient?.PhotoUrl,
                 Status = c.Status,
                 LastSeenLocation = NepalLocationCatalog.FormatCase(c),
                 LastSeenTime = c.LastSeenTime,
@@ -517,6 +519,7 @@ public class AuthorityService : IAuthorityService
             {
                 Id = c.Id,
                 PatientName = c.Patient?.Name ?? "Unknown",
+                PhotoUrl = c.Patient?.PhotoUrl,
                 LastSeenLocation = NepalLocationCatalog.FormatCase(c),
                 LastSeenTime = c.LastSeenTime,
                 CreatedAt = c.CreatedAt,
@@ -545,6 +548,7 @@ public class AuthorityService : IAuthorityService
                 report.District,
                 report.Municipality,
                 report.Location),
+            PhotoUrl = report.PhotoUrl,
             DescriptionPreview = preview,
             CreatedAt = report.CreatedAt
         };

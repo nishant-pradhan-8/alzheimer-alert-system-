@@ -72,16 +72,32 @@
                 @foreach (var report in Model.RecentPending)
                 {
                     <li>
-                        <a asp-area="Authority" asp-controller="Reports" asp-action="Details" asp-route-id="@report.Id">
-                            <span class="patient-name">@report.PatientName</span>
-                            <span class="patient-meta">
-                                @report.LastSeenLocation
-                                @if (!string.IsNullOrWhiteSpace(report.CaregiverArea))
-                                {
-                                    <text> · @report.CaregiverArea</text>
-                                }
+                        <a class="auth-queue-row"
+                           asp-area="Authority"
+                           asp-controller="Reports"
+                           asp-action="Details"
+                           asp-route-id="@report.Id">
+                            <span class="auth-queue-copy">
+                                <span class="patient-name">@report.PatientName</span>
+                                <span class="patient-meta">
+                                    @report.LastSeenLocation
+                                    @if (!string.IsNullOrWhiteSpace(report.CaregiverArea))
+                                    {
+                                        <text> · @report.CaregiverArea</text>
+                                    }
+                                </span>
+                                <span class="patient-meta">Reported @report.CreatedAt.ToLocalTime().ToString("g")</span>
                             </span>
-                            <span class="patient-meta">Reported @report.CreatedAt.ToLocalTime().ToString("g")</span>
+                            @if (!string.IsNullOrWhiteSpace(report.PhotoUrl))
+                            {
+                                <span class="patient-roster-photo">
+                                    <partial name="_Photo" model="report.PhotoUrl" />
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="patient-roster-photo patient-roster-photo-empty" aria-hidden="true"></span>
+                            }
                         </a>
                     </li>
                 }

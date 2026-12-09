@@ -21,15 +21,27 @@
     }
     else
     {
-        <ul class="auth-queue-list auth-queue-list-full">
+        <ul class="auth-queue-list auth-card-grid">
             @foreach (var report in Model)
             {
                 <li>
-                    <a asp-action="Details" asp-route-id="@report.Id">
-                        <span class="case-status status-pending">Pending</span>
-                        <span class="patient-name">@report.Location</span>
-                        <span class="patient-meta">@report.DescriptionPreview</span>
-                        <span class="patient-meta">Submitted @report.CreatedAt.ToLocalTime().ToString("g")</span>
+                    <a class="auth-card" asp-action="Details" asp-route-id="@report.Id">
+                        @if (!string.IsNullOrWhiteSpace(report.PhotoUrl))
+                        {
+                            <span class="patient-card-photo">
+                                <partial name="_Photo" model="report.PhotoUrl" />
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                        }
+                        <span class="patient-card-body">
+                            <span class="case-status status-pending">Pending</span>
+                            <span class="patient-name">@report.Location</span>
+                            <span class="patient-meta vol-card-message">@report.DescriptionPreview</span>
+                            <span class="patient-meta">Submitted @report.CreatedAt.ToLocalTime().ToString("g")</span>
+                        </span>
                     </a>
                 </li>
             }

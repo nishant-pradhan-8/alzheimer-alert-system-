@@ -340,7 +340,7 @@ public class AlertService : IAlertService
 
         return new SightingResult(
             true,
-            "Sighting posted as unverified. Thank you for helping.",
+            "Sighting has been posted. It will be listed shortly after verification.",
             sighting.Id);
     }
 

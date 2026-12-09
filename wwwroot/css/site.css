@@ -213,7 +213,9 @@ a:hover {
 }
 
 .validation-summary-errors ul {
-  margin-bottom: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -834,42 +836,78 @@ a:hover {
   font-size: 0.92rem;
 }
 
-.vol-alert-rail {
+.vol-alert-rail,
+.vol-history-rail {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.vol-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 1rem;
+  background: transparent;
+  border: 0;
+}
+
+.vol-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  height: 100%;
+  overflow: hidden;
   background: var(--sr-paper);
   border: 1px solid var(--sr-line);
   border-radius: calc(var(--sr-radius) + 0.15rem);
-}
-
-.vol-alert-rail > li + li {
-  border-top: 1px solid var(--sr-line);
-}
-
-.vol-alert-row {
-  display: grid;
-  gap: 0.85rem;
-  padding: 1.15rem 1.25rem;
+  padding: 0;
   text-decoration: none;
   color: inherit;
 }
 
-.vol-alert-row:hover .vol-alert-name,
-.vol-alert-row:focus-visible .vol-alert-name {
+a.vol-card:hover {
+  border-color: var(--sr-teal);
+}
+
+a.vol-card:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(15, 106, 110, 0.25);
+  outline: none;
+}
+
+a.vol-card:hover .patient-name {
   color: var(--sr-teal-deep);
 }
 
-.vol-alert-row:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 0.15rem rgba(15, 106, 110, 0.35);
+.vol-card .vol-alert-area {
+  display: inline-block;
+  width: fit-content;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--sr-teal-deep);
+  border-bottom: 2px solid rgba(15, 106, 110, 0.35);
+  margin-bottom: 0.15rem;
 }
 
-@media (min-width: 768px) {
-  .vol-alert-row {
-    grid-template-columns: 1fr auto;
-    align-items: start;
-  }
+.vol-card-message {
+  margin-top: 0.35rem;
+  color: var(--sr-ink);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vol-card-time {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--sr-mute);
+  font-size: 0.85rem;
+}
+
+.vol-card-actions {
+  margin-top: 0.75rem;
 }
 
 .vol-alert-name {
@@ -896,29 +934,11 @@ a:hover {
   max-width: 40rem;
 }
 
-.vol-alert-side {
-  display: grid;
-  gap: 0.35rem;
-  justify-items: start;
-}
-
-@media (min-width: 768px) {
-  .vol-alert-side {
-    justify-items: end;
-    text-align: right;
-  }
-}
-
 .vol-alert-area {
   display: inline-block;
   font-weight: 700;
   color: var(--sr-teal-deep);
   border-bottom: 2px solid rgba(15, 106, 110, 0.35);
-}
-
-.vol-alert-side time {
-  color: var(--sr-mute);
-  font-size: 0.85rem;
 }
 
 .vol-case-sheet .vol-alert-message {
@@ -1040,38 +1060,6 @@ a:hover {
 
 .vol-sighting-form h1 {
   margin-bottom: 0.35rem;
-}
-
-.vol-history-rail {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  background: var(--sr-paper);
-  border: 1px solid var(--sr-line);
-  border-radius: calc(var(--sr-radius) + 0.15rem);
-}
-
-.vol-history-rail > li {
-  display: grid;
-  gap: 0.85rem;
-  padding: 1.15rem 1.25rem;
-  border-top: 1px solid var(--sr-line);
-}
-
-.vol-history-rail > li:first-child {
-  border-top: 0;
-}
-
-@media (min-width: 768px) {
-  .vol-history-rail > li {
-    grid-template-columns: 1fr auto;
-    align-items: start;
-  }
-}
-
-.vol-history-side {
-  display: flex;
-  align-items: flex-start;
 }
 
 .vol-history-closed {
@@ -1230,15 +1218,92 @@ a:hover {
   color: inherit;
 }
 
+.auth-queue-list a.auth-queue-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.auth-queue-copy {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.auth-queue-row .patient-roster-photo {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.auth-queue-row .patient-roster-photo .entity-photo {
+  width: 5.5rem;
+  height: 5.5rem;
+  max-width: 5.5rem;
+  max-height: 5.5rem;
+}
+
 .auth-queue-list a:hover .patient-name {
   color: var(--sr-teal-deep);
 }
 
-.auth-queue-list-full {
+.auth-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 1rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.auth-card-grid > li + li,
+.auth-card-grid > .auth-card + .auth-card {
+  border-top: 0;
+}
+
+.auth-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  height: 100%;
+  overflow: hidden;
   background: var(--sr-paper);
   border: 1px solid var(--sr-line);
   border-radius: calc(var(--sr-radius) + 0.15rem);
-  padding: 0.35rem 1.25rem;
+  padding: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+a.auth-card:hover {
+  border-color: var(--sr-teal);
+}
+
+a.auth-card:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(15, 106, 110, 0.25);
+  outline: none;
+}
+
+a.auth-card:hover .patient-name {
+  color: var(--sr-teal-deep);
+}
+
+.auth-queue-list.auth-card-grid a.auth-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  padding: 0;
+}
+
+.auth-card-static {
+  margin: 0;
+}
+
+.auth-card-static .auth-user-actions {
+  margin-top: 0.75rem;
+}
+
+.auth-card-text {
+  grid-template-rows: 1fr;
 }
 
 .auth-reject-panel {
@@ -1318,39 +1383,15 @@ a:hover {
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--sr-paper);
-  border: 1px solid var(--sr-line);
-  border-radius: calc(var(--sr-radius) + 0.15rem);
 }
 
-.auth-user-row {
-  display: grid;
-  gap: 1rem;
-  padding: 1.15rem 1.25rem;
-  border-top: 1px solid var(--sr-line);
-}
-
-.auth-user-row:first-child {
-  border-top: 0;
-}
-
-.auth-user-row.is-deactivated {
+.auth-card-static.is-deactivated {
   opacity: 0.72;
 }
 
-@media (min-width: 768px) {
-  .auth-user-row {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: center;
-  }
-}
-
-.auth-user-main .patient-name {
+.auth-card-static .patient-name,
+.auth-card-static .patient-meta {
   margin-bottom: 0.15rem;
-}
-
-.auth-user-main .patient-meta {
-  margin-bottom: 0.1rem;
 }
 
 .auth-user-you {

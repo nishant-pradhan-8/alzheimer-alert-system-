@@ -8,6 +8,8 @@ public class PendingSightingListItemViewModel
 
     public string PatientName { get; set; } = string.Empty;
 
+    public string? PhotoUrl { get; set; }
+
     public string Location { get; set; } = string.Empty;
 
     public DateTime SeenAt { get; set; }

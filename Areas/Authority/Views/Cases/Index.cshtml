@@ -33,15 +33,27 @@
     }
     else
     {
-        <ul class="auth-queue-list auth-queue-list-full">
+        <ul class="auth-queue-list auth-card-grid">
             @foreach (var item in Model.Cases)
             {
                 <li>
-                    <a asp-action="Details" asp-route-id="@item.Id">
-                        <span class="case-status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
-                        <span class="patient-name">@item.PatientName</span>
-                        <span class="patient-meta">@item.LastSeenLocation · last seen @item.LastSeenTime.ToLocalTime().ToString("g")</span>
-                        <span class="patient-meta">Updated @item.UpdatedAt.ToLocalTime().ToString("g")</span>
+                    <a class="auth-card" asp-action="Details" asp-route-id="@item.Id">
+                        @if (!string.IsNullOrWhiteSpace(item.PhotoUrl))
+                        {
+                            <span class="patient-card-photo">
+                                <partial name="_Photo" model="item.PhotoUrl" />
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                        }
+                        <span class="patient-card-body">
+                            <span class="case-status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span>
+                            <span class="patient-name">@item.PatientName</span>
+                            <span class="patient-meta">@item.LastSeenLocation · last seen @item.LastSeenTime.ToLocalTime().ToString("g")</span>
+                            <span class="patient-meta">Updated @item.UpdatedAt.ToLocalTime().ToString("g")</span>
+                        </span>
                     </a>
                 </li>
             }

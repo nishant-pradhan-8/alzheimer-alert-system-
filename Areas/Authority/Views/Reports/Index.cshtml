@@ -21,20 +21,32 @@
     }
     else
     {
-        <ul class="auth-queue-list auth-queue-list-full">
+        <ul class="auth-queue-list auth-card-grid">
             @foreach (var report in Model)
             {
                 <li>
-                    <a asp-action="Details" asp-route-id="@report.Id">
-                        <span class="case-status status-pending">Pending</span>
-                        <span class="patient-name">@report.PatientName</span>
-                        <span class="patient-meta">Last seen @report.LastSeenLocation · @report.LastSeenTime.ToLocalTime().ToString("g")</span>
-                        <span class="patient-meta">
-                            Reported @report.CreatedAt.ToLocalTime().ToString("g")
-                            @if (!string.IsNullOrWhiteSpace(report.CaregiverArea))
-                            {
-                                <text> · District @report.CaregiverArea</text>
-                            }
+                    <a class="auth-card" asp-action="Details" asp-route-id="@report.Id">
+                        @if (!string.IsNullOrWhiteSpace(report.PhotoUrl))
+                        {
+                            <span class="patient-card-photo">
+                                <partial name="_Photo" model="report.PhotoUrl" />
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                        }
+                        <span class="patient-card-body">
+                            <span class="case-status status-pending">Pending</span>
+                            <span class="patient-name">@report.PatientName</span>
+                            <span class="patient-meta">Last seen @report.LastSeenLocation · @report.LastSeenTime.ToLocalTime().ToString("g")</span>
+                            <span class="patient-meta">
+                                Reported @report.CreatedAt.ToLocalTime().ToString("g")
+                                @if (!string.IsNullOrWhiteSpace(report.CaregiverArea))
+                                {
+                                    <text> · District @report.CaregiverArea</text>
+                                }
+                            </span>
                         </span>
                     </a>
                 </li>

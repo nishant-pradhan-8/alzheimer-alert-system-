@@ -8,6 +8,8 @@ public class AuthorityCaseListItemViewModel
 
     public string PatientName { get; set; } = string.Empty;
 
+    public string? PhotoUrl { get; set; }
+
     public CaseStatus Status { get; set; }
 
     public string LastSeenLocation { get; set; } = string.Empty;

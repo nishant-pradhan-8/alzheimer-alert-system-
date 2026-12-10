@@ -76,7 +76,9 @@ public class AlertService : IAlertService
         // email → item; caregiver message wins if they also watch the area
         var byEmail = new Dictionary<string, AlertNotifyItem>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var email in await _alerts.ListEnabledSubscriberEmailsByAreaAsync(area))
+        foreach (var email in await _alerts.ListEnabledSubscriberEmailsByAreaAsync(
+                     area,
+                     missingCase?.LastSeenMunicipality))
         {
             if (string.IsNullOrWhiteSpace(email))
             {

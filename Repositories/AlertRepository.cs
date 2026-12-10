@@ -177,6 +177,7 @@ public class AlertRepository : IAlertRepository
 
     public async Task<IReadOnlyList<string>> ListEnabledSubscriberEmailsByAreaAsync(
         string area,
+        string? municipality,
         CancellationToken cancellationToken = default)
     {
         var normalized = NormalizeArea(area);
@@ -185,12 +186,16 @@ public class AlertRepository : IAlertRepository
             return [];
         }
 
+        var caseMunicipality = AlertSubscriptionMatch.NormalizeMunicipality(municipality);
+
         return await _db.AlertSubscriptions
             .AsNoTracking()
             .Where(s =>
                 s.IsEnabled
                 && s.Channel == AlertChannels.Email
-                && s.Area.ToLower() == normalized.ToLower())
+                && s.Area.ToLower() == normalized.ToLower()
+                && (s.Municipality == ""
+                    || s.Municipality.ToLower() == caseMunicipality.ToLower()))
             .Join(
                 _db.Users,
                 s => s.VolunteerId,

@@ -39,5 +39,6 @@ public interface IAlertRepository
 
     Task<IReadOnlyList<string>> ListEnabledSubscriberEmailsByAreaAsync(
         string area,
+        string? municipality,
         CancellationToken cancellationToken = default);
 }

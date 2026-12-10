@@ -6,6 +6,10 @@ public class SubscriptionItemViewModel
 
     public string Area { get; set; } = string.Empty;
 
+    public string Municipality { get; set; } = string.Empty;
+
+    public string Label { get; set; } = string.Empty;
+
     public bool IsEnabled { get; set; }
 
     public string Channel { get; set; } = string.Empty;

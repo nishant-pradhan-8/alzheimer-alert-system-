@@ -28,6 +28,7 @@ public interface IAlertRepository
     Task<AlertSubscription?> FindSubscriptionAsync(
         string volunteerId,
         string area,
+        string municipality,
         CancellationToken cancellationToken = default);
 
     Task AddSubscriptionAsync(AlertSubscription subscription, CancellationToken cancellationToken = default);

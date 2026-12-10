@@ -26,12 +26,13 @@
             @foreach (var article in Model)
             {
                 <li>
-                    <a asp-action="Details" asp-route-id="@article.Id">
-                        <h2>@article.Title</h2>
+                    <a class="pub-article-card" asp-action="Details" asp-route-id="@article.Id">
                         <time datetime="@article.PublishedAt.ToString("o")">
                             Published @article.PublishedAt.ToLocalTime().ToString("d")
                         </time>
+                        <h2>@article.Title</h2>
                         <p>@article.Excerpt</p>
+                        <span class="pub-article-cta">Read article →</span>
                     </a>
                 </li>
             }

@@ -293,6 +293,7 @@ public static class DbInitializer
             {
                 VolunteerId = volunteer.Id,
                 Area = area,
+                Municipality = string.Empty,
                 Channel = AlertChannels.Email,
                 IsEnabled = true,
                 CreatedAt = now,

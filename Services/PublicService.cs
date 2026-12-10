@@ -1,6 +1,7 @@
 using alzheimer_alert_system.Helpers;
 using alzheimer_alert_system.Models;
 using alzheimer_alert_system.Repositories;
+using alzheimer_alert_system.ViewModels;
 using alzheimer_alert_system.ViewModels.Cases;
 using alzheimer_alert_system.ViewModels.Public;
 
@@ -8,6 +9,8 @@ namespace alzheimer_alert_system.Services;
 
 public class PublicService : IPublicService
 {
+    private const int LandingAlertCount = 3;
+
     private readonly IAlertRepository _alerts;
     private readonly ICaseRepository _cases;
     private readonly IFoundReportRepository _foundReports;
@@ -32,6 +35,16 @@ public class PublicService : IPublicService
         _files = files;
         _sightings = sightings;
         _logger = logger;
+    }
+
+    public async Task<HomeLandingViewModel> GetLandingAsync()
+    {
+        var alerts = await _alerts.ListActiveAsync();
+
+        return new HomeLandingViewModel
+        {
+            RecentAlerts = alerts.Take(LandingAlertCount).Select(ToAlertItem).ToList()
+        };
     }
 
     public async Task<PublicAlertIndexViewModel> GetAlertsAsync(

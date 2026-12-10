@@ -13,4 +13,8 @@ public class AddSubscriptionViewModel
     [MaxLength(100)]
     [Display(Name = "District")]
     public string Area { get; set; } = string.Empty;
+
+    [MaxLength(100)]
+    [Display(Name = "Municipality")]
+    public string? Municipality { get; set; }
 }

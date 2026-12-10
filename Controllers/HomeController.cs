@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using alzheimer_alert_system.Models;
+using alzheimer_alert_system.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,10 +8,18 @@ namespace alzheimer_alert_system.Controllers;
 
 public class HomeController : Controller
 {
-    [AllowAnonymous]
-    public IActionResult Index()
+    private readonly IPublicService _public;
+
+    public HomeController(IPublicService publicService)
     {
-        return View();
+        _public = publicService;
+    }
+
+    [AllowAnonymous]
+    public async Task<IActionResult> Index()
+    {
+        var model = await _public.GetLandingAsync();
+        return View(model);
     }
 
     [AllowAnonymous]

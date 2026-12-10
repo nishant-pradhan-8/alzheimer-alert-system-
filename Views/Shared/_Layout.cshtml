@@ -27,55 +27,83 @@
                         @if (User.IsInRole(AppRoles.Caregiver))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Caregiver" asp-controller="Home" asp-action="Index">Dashboard</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Caregiver", "Home")"
+                                   asp-area="Caregiver" asp-controller="Home" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Caregiver", "Home") ? "page" : null)">Dashboard</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Caregiver" asp-controller="Patients" asp-action="Index">Patients</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Caregiver", "Patients")"
+                                   asp-area="Caregiver" asp-controller="Patients" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Caregiver", "Patients") ? "page" : null)">Patients</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Caregiver" asp-controller="Cases" asp-action="Index">Cases</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Caregiver", "Cases")"
+                                   asp-area="Caregiver" asp-controller="Cases" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Caregiver", "Cases") ? "page" : null)">Cases</a>
                             </li>
                         }
                         @if (User.IsInRole(AppRoles.Volunteer))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Volunteer" asp-controller="Home" asp-action="Index">My alerts</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Volunteer", "Home")"
+                                   asp-area="Volunteer" asp-controller="Home" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Volunteer", "Home") ? "page" : null)">My alerts</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Volunteer" asp-controller="Subscriptions" asp-action="Index">Alert areas</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Volunteer", "Subscriptions")"
+                                   asp-area="Volunteer" asp-controller="Subscriptions" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Volunteer", "Subscriptions") ? "page" : null)">Alert areas</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Volunteer" asp-controller="Sightings" asp-action="Index">My sightings</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Volunteer", "Sightings")"
+                                   asp-area="Volunteer" asp-controller="Sightings" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Volunteer", "Sightings") ? "page" : null)">My sightings</a>
                             </li>
                         }
                         @if (User.IsInRole(AppRoles.Authority))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Authority" asp-controller="Home" asp-action="Index">Dashboard</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Authority", "Home")"
+                                   asp-area="Authority" asp-controller="Home" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Authority", "Home") ? "page" : null)">Dashboard</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Authority" asp-controller="Reports" asp-action="Index">Review queue</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Authority", "Reports")"
+                                   asp-area="Authority" asp-controller="Reports" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Authority", "Reports") ? "page" : null)">Review queue</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Authority" asp-controller="Sightings" asp-action="Index">Sightings</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Authority", "Sightings")"
+                                   asp-area="Authority" asp-controller="Sightings" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Authority", "Sightings") ? "page" : null)">Sightings</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Authority" asp-controller="FoundReports" asp-action="Index">Public tips</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Authority", "FoundReports")"
+                                   asp-area="Authority" asp-controller="FoundReports" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Authority", "FoundReports") ? "page" : null)">Public tips</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Authority" asp-controller="Cases" asp-action="Index">Cases</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Authority", "Cases")"
+                                   asp-area="Authority" asp-controller="Cases" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Authority", "Cases") ? "page" : null)">Cases</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Authority" asp-controller="Users" asp-action="Index">Users</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Authority", "Users")"
+                                   asp-area="Authority" asp-controller="Users" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Authority", "Users") ? "page" : null)">Users</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Authority" asp-controller="Articles" asp-action="Index">Articles</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Authority", "Articles")"
+                                   asp-area="Authority" asp-controller="Articles" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Authority", "Articles") ? "page" : null)">Articles</a>
                             </li>
                         }
                         @if (!User.IsInRole(AppRoles.Authority))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Public" asp-controller="Home" asp-action="Index">Public alerts</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Public", "Home", "Cases")"
+                                   asp-area="Public" asp-controller="Home" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Public", "Home", "Cases") ? "page" : null)">Public alerts</a>
                             </li>
                         }
                         @if (!User.IsInRole(AppRoles.Caregiver)
@@ -83,13 +111,19 @@
                              && !User.IsInRole(AppRoles.Authority))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Public" asp-controller="Reports" asp-action="Create">Report lost</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Public", "Reports")"
+                                   asp-area="Public" asp-controller="Reports" asp-action="Create"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Public", "Reports") ? "page" : null)">Report lost</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Public" asp-controller="Articles" asp-action="Index">Blogs</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Public", "Articles")"
+                                   asp-area="Public" asp-controller="Articles" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Public", "Articles") ? "page" : null)">Blogs</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Public" asp-controller="Contacts" asp-action="Index">Emergency</a>
+                                <a class="@Nav.LinkClass(ViewContext, "Public", "Contacts")"
+                                   asp-area="Public" asp-controller="Contacts" asp-action="Index"
+                                   aria-current="@(Nav.IsActive(ViewContext, "Public", "Contacts") ? "page" : null)">Emergency</a>
                             </li>
                         }
                     </ul>

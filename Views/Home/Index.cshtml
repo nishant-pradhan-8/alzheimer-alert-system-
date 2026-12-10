@@ -1,17 +1,191 @@
+@model alzheimer_alert_system.ViewModels.HomeLandingViewModel
 @{
     ViewData["Title"] = "Home";
 }
 
-<section class="hero">
-    <div class="hero-panel">
-        <h1 class="display-heading">Help someone with Alzheimer's find their way home.</h1>
-        <p>
-            SafeReturn connects caregivers, volunteers, and authorities when a person goes missing;
-            so the right people see the alert and can act quickly.
-        </p>
-        <div class="hero-actions">
-            <a class="btn btn-primary" asp-area="Public" asp-controller="Home" asp-action="Index">Browse public alerts</a>
-            <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">Join as caregiver or volunteer</a>
+<div class="home-landing">
+    <section class="hero">
+        <div class="hero-panel">
+            <h1 style="margin-top: 3rem;" class="display-heading">Help someone with Alzheimer's find their way home.</h1>
+            <p>
+                SafeReturn connects caregivers, volunteers, and authorities when a person goes missing;
+                so the right people see the alert and can act quickly.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" asp-area="Public" asp-controller="Home" asp-action="Index">Browse public alerts</a>
+                <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">Join as caregiver or volunteer</a>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+
+    <section class="home-section home-how" aria-labelledby="home-how-heading">
+        <h2 id="home-how-heading">How it works</h2>
+        <ol class="home-steps">
+            <li>
+                <span class="home-step-num" aria-hidden="true">01.</span>
+                <h3>Caregiver reports</h3>
+                <p>A caregiver files a missing-person report with last-seen details, clothing, and the places the person knows. The facts that matter most are already with the family — this step brings them into one place.</p>
+            </li>
+            <li>
+                <span class="home-step-num" aria-hidden="true">02.</span>
+                <h3>Authority alerts</h3>
+                <p>Authority reviews the report, confirms the details, and releases a public alert to the area. Every decision stays tied to the case as it stands today and what searchers need next.</p>
+            </li>
+            <li>
+                <span class="home-step-num" aria-hidden="true">03.</span>
+                <h3>Community responds</h3>
+                <p>Anyone can browse active alerts and share a sighting if they recognize someone. Volunteers stay close until the person is found, so help is ready for whatever comes next.</p>
+            </li>
+        </ol>
+    </section>
+
+    <section class="home-section home-alerts" aria-labelledby="home-alerts-heading">
+        <header class="home-section-head">
+            <h2 id="home-alerts-heading">Active alerts</h2>
+              </header>
+
+        @if (Model.RecentAlerts.Count == 0)
+        {
+            <div class="empty-invite-wide" role="status">
+                <p>No active alerts right now.</p>
+                <p class="mb-0">When authority releases a missing-person alert, it will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <ol class="pub-alert-rail home-alert-rail">
+                @foreach (var alert in Model.RecentAlerts)
+                {
+                    var daysAgo = (DateTime.Now.Date - alert.LastSeenTime.ToLocalTime().Date).Days;
+                    var reportedLabel = daysAgo switch
+                    {
+                        0 => "Reported today",
+                        1 => "Reported yesterday",
+                        _ => $"Reported {daysAgo} days ago"
+                    };
+                    <li>
+                        <a class="pub-alert-card"
+                           asp-area="Public"
+                           asp-controller="Cases"
+                           asp-action="Details"
+                           asp-route-id="@alert.CaseId">
+                            <span class="pub-alert-photo" aria-hidden="true">
+                                <partial name="_Photo" model="alert.PhotoUrl" />
+                            </span>
+                            <div class="pub-alert-body">
+                                <div class="pub-alert-title">
+                                    <h3 class="pub-alert-name">@alert.PatientName</h3>
+                                    <span class="pub-alert-badge case-status status-@alert.Status.ToString().ToLowerInvariant()">
+                                        <span class="pub-alert-badge-dot" aria-hidden="true"></span>
+                                        @alert.Status
+                                    </span>
+                                </div>
+                                <p class="pub-alert-meta">
+                                    Age @alert.PatientAge · @alert.PatientGender · @reportedLabel
+                                </p>
+                                <p class="pub-alert-place">
+                                    <svg class="pub-alert-pin" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                                        <path fill="currentColor" d="M8 0a5.5 5.5 0 0 0-5.5 5.5C2.5 9.4 8 16 8 16s5.5-6.6 5.5-10.5A5.5 5.5 0 0 0 8 0zm0 7.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                                    </svg>
+                                    <span>@alert.LastSeenLocation</span>
+                                </p>
+                                <div class="pub-alert-foot">
+                                    <time datetime="@alert.SentAt.ToString("o")">@alert.SentAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</time>
+                                    <span class="pub-alert-cta">View case →</span>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                }
+            </ol>
+        }
+
+        <div class="home-alerts-more">
+            <a class="btn btn-outline-primary" asp-area="Public" asp-controller="Home" asp-action="Index">View all alerts</a>
+        </div>
+    </section>
+
+    <section class="home-section home-roles" aria-labelledby="home-roles-heading">
+        <h2 id="home-roles-heading">Who SafeReturn is for</h2>
+        <ul class="home-role-grid">
+            <li class="home-role-card">
+                <div class="home-role-card-main">
+                    <div class="home-role-card-title">
+                        <svg class="home-role-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        <h3>Caregiver</h3>
+                    </div>
+                    <p>Manage patient profiles and report someone missing when they need help.</p>
+                    <ul class="home-role-points">
+                        <li>
+                            <svg class="home-role-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                            </svg>
+                            Add and manage patient profiles
+                        </li>
+                        <li>
+                            <svg class="home-role-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                            </svg>
+                            File a missing-person report with last-seen details
+                        </li>
+                    </ul>
+                </div>
+                <a class="btn btn-outline-primary home-role-cta" asp-controller="Account" asp-action="Register">Create a caregiver account</a>
+            </li>
+            <li class="home-role-card">
+                <div class="home-role-card-main">
+                    <div class="home-role-card-title">
+                        <svg class="home-role-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <h3>Volunteer</h3>
+                    </div>
+                    <p>Get area alerts, share sightings, and help search when a case opens nearby.</p>
+                    <ul class="home-role-points">
+                        <li>
+                            <svg class="home-role-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                            </svg>
+                            Subscribe to alerts by area
+                        </li>
+                        <li>
+                            <svg class="home-role-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                            </svg>
+                            Submit sightings when you recognize someone
+                        </li>
+                    </ul>
+                </div>
+                <a class="btn btn-outline-primary home-role-cta" asp-controller="Account" asp-action="Register">Join as a volunteer</a>
+            </li>
+            <li class="home-role-card">
+                <div class="home-role-card-main">
+                    <div class="home-role-card-title">
+                        <svg class="home-role-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                        <h3>Public</h3>
+                    </div>
+                    <p>Browse active alerts without signing in if you recognize someone nearby.</p>
+                    <ul class="home-role-points">
+                        <li>
+                            <svg class="home-role-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                            </svg>
+                            Browse active alerts without an account
+                        </li>
+                        <li>
+                            <svg class="home-role-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                            </svg>
+                            Report a found or disoriented person
+                        </li>
+                    </ul>
+                </div>
+                <a class="btn btn-outline-primary home-role-cta" asp-area="Public" asp-controller="Home" asp-action="Index">Browse public alerts</a>
+            </li>
+        </ul>
+    </section>
+</div>

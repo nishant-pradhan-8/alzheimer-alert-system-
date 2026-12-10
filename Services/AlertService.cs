@@ -56,7 +56,7 @@ public class AlertService : IAlertService
             return;
         }
 
-        var existing = await _alerts.FindSubscriptionAsync(volunteerId, area);
+        var existing = await _alerts.FindSubscriptionAsync(volunteerId, area, string.Empty);
         if (existing is not null)
         {
             return;
@@ -67,6 +67,7 @@ public class AlertService : IAlertService
         {
             VolunteerId = volunteerId,
             Area = area,
+            Municipality = string.Empty,
             Channel = AlertChannels.Email,
             IsEnabled = true,
             CreatedAt = now,
@@ -85,13 +86,25 @@ public class AlertService : IAlertService
     {
         await EnsureDefaultSubscriptionAsync(volunteerId, profileArea);
 
-        var areas = await ResolveWatchAreasAsync(volunteerId, profileArea);
-        var alerts = await _alerts.ListActiveForAreasAsync(areas);
+        var watches = await ResolveWatchSubscriptionsAsync(volunteerId, profileArea);
+        var districts = watches
+            .Select(s => s.Area.Trim())
+            .Where(a => a.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var alerts = await _alerts.ListActiveForAreasAsync(districts);
 
         return new VolunteerDashboardViewModel
         {
-            WatchAreas = areas,
-            Alerts = alerts.Select(ToAlertItem).ToList()
+            WatchAreas = watches
+                .Select(s => AlertSubscriptionMatch.FormatLabel(s.Area, s.Municipality))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList(),
+            Alerts = alerts
+                .Where(a => watches.Any(s =>
+                    AlertSubscriptionMatch.Matches(s, a.Area, a.Case?.LastSeenMunicipality)))
+                .Select(ToAlertItem)
+                .ToList()
         };
     }
 
@@ -102,14 +115,15 @@ public class AlertService : IAlertService
     {
         await EnsureDefaultSubscriptionAsync(volunteerId, profileArea);
 
-        var areas = await ResolveWatchAreasAsync(volunteerId, profileArea);
+        var watches = await ResolveWatchSubscriptionsAsync(volunteerId, profileArea);
         var alert = await _alerts.GetActiveByCaseIdAsync(caseId);
         if (alert?.Case?.Patient is null)
         {
             return null;
         }
 
-        if (!areas.Contains(alert.Area, StringComparer.OrdinalIgnoreCase))
+        if (!watches.Any(s =>
+                AlertSubscriptionMatch.Matches(s, alert.Area, alert.Case.LastSeenMunicipality)))
         {
             return null;
         }
@@ -174,6 +188,8 @@ public class AlertService : IAlertService
             {
                 Id = s.Id,
                 Area = s.Area,
+                Municipality = s.Municipality,
+                Label = AlertSubscriptionMatch.FormatLabel(s.Area, s.Municipality),
                 IsEnabled = s.IsEnabled,
                 Channel = s.Channel
             }).ToList()
@@ -190,10 +206,27 @@ public class AlertService : IAlertService
             return new SubscriptionResult(false, "Choose a district from the list.");
         }
 
-        var existing = await _alerts.FindSubscriptionAsync(volunteerId, area);
+        string municipality;
+        if (string.IsNullOrWhiteSpace(model.Municipality))
+        {
+            municipality = string.Empty;
+        }
+        else if (!NepalLocationCatalog.TryCanonicalPath(
+                     model.Province,
+                     area,
+                     model.Municipality,
+                     out _,
+                     out _,
+                     out municipality))
+        {
+            return new SubscriptionResult(false, "Choose a municipality from the list, or leave it blank for the whole district.");
+        }
+
+        var existing = await _alerts.FindSubscriptionAsync(volunteerId, area, municipality);
         if (existing is not null)
         {
-            return new SubscriptionResult(false, $"You already watch {existing.Area}.");
+            var label = AlertSubscriptionMatch.FormatLabel(existing.Area, existing.Municipality);
+            return new SubscriptionResult(false, $"You already watch {label}.");
         }
 
         var now = DateTime.UtcNow;
@@ -201,6 +234,7 @@ public class AlertService : IAlertService
         {
             VolunteerId = volunteerId,
             Area = area,
+            Municipality = municipality,
             Channel = AlertChannels.Email,
             IsEnabled = true,
             CreatedAt = now,
@@ -209,12 +243,13 @@ public class AlertService : IAlertService
             UpdatedBy = volunteerId
         });
 
+        var watchLabel = AlertSubscriptionMatch.FormatLabel(area, municipality);
         _logger.LogInformation(
             "Volunteer {VolunteerId} added subscription for {Area}",
             volunteerId,
-            area);
+            watchLabel);
 
-        return new SubscriptionResult(true, $"Now watching {area}.");
+        return new SubscriptionResult(true, $"Now watching {watchLabel}.");
     }
 
     public async Task<SubscriptionResult> ToggleSubscriptionAsync(string volunteerId, int subscriptionId)
@@ -230,18 +265,19 @@ public class AlertService : IAlertService
         subscription.UpdatedBy = volunteerId;
         await _alerts.UpdateSubscriptionAsync(subscription);
 
+        var label = AlertSubscriptionMatch.FormatLabel(subscription.Area, subscription.Municipality);
         var state = subscription.IsEnabled ? "on" : "off";
         _logger.LogInformation(
             "Volunteer {VolunteerId} turned {Area} {State}",
             volunteerId,
-            subscription.Area,
+            label,
             state);
 
         return new SubscriptionResult(
             true,
             subscription.IsEnabled
-                ? $"Alerts for {subscription.Area} are on."
-                : $"Alerts for {subscription.Area} are off.");
+                ? $"Alerts for {label} are on."
+                : $"Alerts for {label} are off.");
     }
 
     public async Task<SubmitSightingViewModel?> GetSubmitSightingFormAsync(
@@ -364,24 +400,23 @@ public class AlertService : IAlertService
         };
     }
 
-    private async Task<IReadOnlyList<string>> ResolveWatchAreasAsync(string volunteerId, string? profileArea)
+    private async Task<IReadOnlyList<AlertSubscription>> ResolveWatchSubscriptionsAsync(
+        string volunteerId,
+        string? profileArea)
     {
         var subscriptions = await _alerts.ListSubscriptionsAsync(volunteerId);
         if (subscriptions.Count > 0)
         {
             // honor explicit disables — do not fall back to profile area
             return subscriptions
-                .Where(s => s.IsEnabled)
-                .Select(s => s.Area.Trim())
-                .Where(a => a.Length > 0)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(s => s.IsEnabled && s.Area.Trim().Length > 0)
                 .ToList();
         }
 
         var fallback = ResolveArea(profileArea);
         return string.Equals(fallback, AlertAreas.Unspecified, StringComparison.OrdinalIgnoreCase)
             ? []
-            : [fallback];
+            : [new AlertSubscription { Area = fallback, Municipality = string.Empty, IsEnabled = true }];
     }
 
     private static VolunteerAlertItemViewModel ToAlertItem(Alert alert)

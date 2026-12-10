@@ -29,7 +29,7 @@
                     {
                         <li class="@(item.IsEnabled ? "is-on" : "is-off")">
                             <div class="vol-sub-main">
-                                <p class="vol-sub-area">@item.Area</p>
+                                <p class="vol-sub-area">@item.Label</p>
                                 <p class="vol-sub-meta">
                                     @(item.IsEnabled ? "Receiving alerts" : "Paused")
                                     · @item.Channel
@@ -52,7 +52,7 @@
 
         <section class="vol-subs-add" aria-labelledby="add-heading">
             <h2 id="add-heading">Add an area</h2>
-            <p class="lede">Pick a district to watch. Alerts match the last-seen district on each case.</p>
+            <p class="lede">Pick a district, or narrow to one municipality. Leave municipality blank to watch the whole district.</p>
 
             <form asp-action="Add" method="post" novalidate>
                 @Html.AntiForgeryToken()
@@ -72,6 +72,13 @@
                             <option value="">Select district</option>
                         </select>
                         <span asp-validation-for="AddForm.Area" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="AddForm.Municipality" class="form-label"></label>
+                        <select asp-for="AddForm.Municipality" class="form-select" data-location-municipality data-empty-label="Entire district">
+                            <option value="">Entire district</option>
+                        </select>
+                        <span asp-validation-for="AddForm.Municipality" class="text-danger"></span>
                     </div>
                 </div>
 

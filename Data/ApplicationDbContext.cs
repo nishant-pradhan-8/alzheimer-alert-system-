@@ -145,10 +145,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasKey(s => s.Id);
             entity.Property(s => s.VolunteerId).IsRequired().HasMaxLength(450);
             entity.Property(s => s.Area).IsRequired().HasMaxLength(100);
+            entity.Property(s => s.Municipality).IsRequired().HasMaxLength(100);
             entity.Property(s => s.Channel).IsRequired().HasMaxLength(32);
             entity.Property(s => s.CreatedBy).IsRequired().HasMaxLength(450);
             entity.Property(s => s.UpdatedBy).IsRequired().HasMaxLength(450);
-            entity.HasIndex(s => new { s.VolunteerId, s.Area }).IsUnique();
+            entity.HasIndex(s => new { s.VolunteerId, s.Area, s.Municipality }).IsUnique();
 
             entity.HasOne(s => s.Volunteer)
                 .WithMany()

@@ -132,18 +132,23 @@ public class AlertRepository : IAlertRepository
             .AsNoTracking()
             .Where(s => s.VolunteerId == volunteerId)
             .OrderBy(s => s.Area)
+            .ThenBy(s => s.Municipality)
             .ToListAsync(cancellationToken);
     }
 
     public Task<AlertSubscription?> FindSubscriptionAsync(
         string volunteerId,
         string area,
+        string municipality,
         CancellationToken cancellationToken = default)
     {
-        var normalized = NormalizeArea(area);
+        var normalizedArea = NormalizeArea(area);
+        var normalizedMunicipality = AlertSubscriptionMatch.NormalizeMunicipality(municipality);
         return _db.AlertSubscriptions
             .FirstOrDefaultAsync(
-                s => s.VolunteerId == volunteerId && s.Area.ToLower() == normalized.ToLower(),
+                s => s.VolunteerId == volunteerId
+                    && s.Area.ToLower() == normalizedArea.ToLower()
+                    && s.Municipality.ToLower() == normalizedMunicipality.ToLower(),
                 cancellationToken);
     }
 

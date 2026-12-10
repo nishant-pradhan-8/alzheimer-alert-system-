@@ -1098,6 +1098,10 @@ a:hover {
   color: inherit;
 }
 
+.vol-card .patient-card-body {
+  align-content: start;
+}
+
 a.vol-card:hover {
   border-color: var(--sr-teal);
 }
@@ -1305,16 +1309,20 @@ a.vol-card:hover .patient-name {
   margin: 1.75rem 0 2.5rem;
 }
 
+.auth-desk > h1 {
+  margin-bottom: 1rem;
+}
+
 .auth-desk-head {
   display: grid;
-  gap: 1.5rem;
+  gap: 1rem;
   margin-bottom: 1.75rem;
 }
 
 @media (min-width: 768px) {
   .auth-desk-head {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: end;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
   }
 }
 
@@ -1324,6 +1332,21 @@ a.vol-card:hover .patient-name {
   border-left: 4px solid var(--sr-signal);
   border-radius: calc(var(--sr-radius) + 0.15rem);
   padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-desk-priority-secondary {
+  border-left-color: var(--sr-line);
+}
+
+.auth-desk-priority-secondary .auth-desk-pending-label {
+  color: var(--sr-mute);
+}
+
+.auth-desk-priority .btn {
+  margin-top: auto;
+  align-self: flex-start;
 }
 
 .auth-desk-pending-label {
@@ -1350,16 +1373,6 @@ a.vol-card:hover .patient-name {
 .auth-desk-pending-unit {
   color: var(--sr-mute);
   font-size: 1rem;
-}
-
-.auth-desk-intro h1 {
-  margin-bottom: 0.4rem;
-}
-
-.auth-desk-intro p {
-  color: var(--sr-mute);
-  max-width: 28rem;
-  margin-bottom: 0;
 }
 
 .auth-ledger {
@@ -1558,14 +1571,6 @@ a.auth-card:hover .patient-name {
 
 .auth-reject-form {
   max-width: 32rem;
-}
-
-.auth-desk-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 0.85rem;
-  margin-bottom: 0;
 }
 
 .auth-filter-rail {

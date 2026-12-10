@@ -35,6 +35,8 @@ public class AuthorityService : IAuthorityService
     public async Task<AuthorityDashboardViewModel> GetDashboardAsync()
     {
         var pending = await _cases.ListPendingAsync();
+        var pendingSightings = await _cases.ListPendingSightingsAsync();
+        var pendingTips = await _foundReports.ListPendingAsync();
         var found = await _cases.ListFoundAsync();
         double? avgHours = null;
         if (found.Count > 0)
@@ -49,6 +51,8 @@ public class AuthorityService : IAuthorityService
             TotalSightings = await _cases.CountSightingsAsync(),
             AverageHoursToFind = avgHours,
             PendingReports = pending.Count,
+            PendingSightings = pendingSightings.Count,
+            PendingFoundReports = pendingTips.Count,
             RecentPending = await MapPendingItemsAsync(pending.Take(5).ToList())
         };
     }

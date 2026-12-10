@@ -10,7 +10,6 @@
             <h1>Users</h1>
             <p>View accounts, change roles, and deactivate people who should no longer sign in.</p>
         </div>
-        <a class="btn btn-outline-primary" asp-area="Authority" asp-controller="Home" asp-action="Index">Back to desk</a>
     </header>
 
     @if (Model.Count == 0)
@@ -24,8 +23,7 @@
         <ul class="auth-user-list auth-card-grid" aria-label="Registered users">
             @foreach (var user in Model)
             {
-                <li class="auth-card auth-card-static@(user.IsDeactivated ? " is-deactivated" : "")">
-                    <span class="patient-card-photo patient-card-photo-empty" aria-hidden="true"></span>
+                <li class="auth-card auth-card-text auth-card-static@(user.IsDeactivated ? " is-deactivated" : "")">
                     <div class="patient-card-body">
                         <p class="patient-name">
                             @user.FullName

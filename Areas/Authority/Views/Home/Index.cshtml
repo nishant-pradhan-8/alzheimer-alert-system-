@@ -4,25 +4,31 @@
 }
 
 <section class="auth-desk">
-    <header class="auth-desk-head">
+    <h1>Authority desk</h1>
+    <header class="auth-desk-head" aria-label="Queues needing review">
         <div class="auth-desk-priority">
-            <p class="auth-desk-pending-label">Waiting for your decision</p>
+            <p class="auth-desk-pending-label">Missing reports</p>
             <p class="auth-desk-pending-figure">
                 <span class="auth-desk-pending-num">@Model.PendingReports</span>
-                <span class="auth-desk-pending-unit">@(Model.PendingReports == 1 ? "pending report" : "pending reports")</span>
+                <span class="auth-desk-pending-unit">pending</span>
             </p>
             <a class="btn btn-primary" asp-area="Authority" asp-controller="Reports" asp-action="Index">Open review queue</a>
         </div>
-        <div class="auth-desk-intro">
-            <h1>Authority desk</h1>
-            <p>Approve missing reports to release volunteer alerts. Verify sightings and keep case records current.</p>
-            <p class="auth-desk-links">
-                <a asp-area="Authority" asp-controller="Sightings" asp-action="Index">Sighting queue</a>
-                <a asp-area="Authority" asp-controller="FoundReports" asp-action="Index">Public tips</a>
-                <a asp-area="Authority" asp-controller="Cases" asp-action="Index">Manage cases</a>
-                <a asp-area="Authority" asp-controller="Users" asp-action="Index">Manage users</a>
-                <a asp-area="Authority" asp-controller="Articles" asp-action="Index">Blogs</a>
+        <div class="auth-desk-priority auth-desk-priority-secondary">
+            <p class="auth-desk-pending-label">Sightings</p>
+            <p class="auth-desk-pending-figure">
+                <span class="auth-desk-pending-num">@Model.PendingSightings</span>
+                <span class="auth-desk-pending-unit">pending</span>
             </p>
+            <a class="btn btn-primary" asp-area="Authority" asp-controller="Sightings" asp-action="Index">Open sighting queue</a>
+        </div>
+        <div class="auth-desk-priority auth-desk-priority-secondary">
+            <p class="auth-desk-pending-label">Public tips</p>
+            <p class="auth-desk-pending-figure">
+                <span class="auth-desk-pending-num">@Model.PendingFoundReports</span>
+                <span class="auth-desk-pending-unit">pending</span>
+            </p>
+            <a class="btn btn-primary" asp-area="Authority" asp-controller="FoundReports" asp-action="Index">Open public tips</a>
         </div>
     </header>
 

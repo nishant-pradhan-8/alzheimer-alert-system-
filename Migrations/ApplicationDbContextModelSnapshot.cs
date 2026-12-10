@@ -232,6 +232,11 @@ namespace alzheimer_alert_system.Migrations
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Municipality")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -247,7 +252,7 @@ namespace alzheimer_alert_system.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("VolunteerId", "Area")
+                    b.HasIndex("VolunteerId", "Area", "Municipality")
                         .IsUnique();
 
                     b.ToTable("AlertSubscriptions", (string)null);

@@ -16,6 +16,10 @@ public class AlertSubscription
     [MaxLength(100)]
     public string Area { get; set; } = string.Empty;
 
+    // empty = entire district
+    [MaxLength(100)]
+    public string Municipality { get; set; } = string.Empty;
+
     [Required]
     [MaxLength(32)]
     public string Channel { get; set; } = AlertChannels.Email;

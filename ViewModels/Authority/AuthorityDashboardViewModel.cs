@@ -12,5 +12,9 @@ public class AuthorityDashboardViewModel
 
     public int PendingReports { get; set; }
 
+    public int PendingSightings { get; set; }
+
+    public int PendingFoundReports { get; set; }
+
     public IReadOnlyList<PendingReportListItemViewModel> RecentPending { get; set; } = [];
 }

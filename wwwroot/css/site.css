@@ -67,7 +67,8 @@ a:hover {
 }
 
 @media (min-width: 992px) {
-  #mainNav {
+  /* Center links on the full bar, not the collapse area after the brand. */
+  .navbar > .container {
     position: relative;
   }
 

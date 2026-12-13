@@ -57,10 +57,10 @@ public class AlertService : IAlertService
             caseId,
             alert.Area);
 
-        await NotifyApprovalAsync(caseId, alert.Area, alert.Message);
+        await NotifyApprovalAsync(caseId, alert.Area);
     }
 
-    private async Task NotifyApprovalAsync(int caseId, string area, string alertMessage)
+    private async Task NotifyApprovalAsync(int caseId, string area)
     {
         var missingCase = await _cases.GetByIdWithDetailsAsync(caseId);
         var patientName = missingCase?.Patient?.Name?.Trim();
@@ -72,6 +72,7 @@ public class AlertService : IAlertService
         var location = missingCase is not null
             ? NepalLocationCatalog.FormatCase(missingCase)
             : area;
+        var placeLabel = AlertSubscriptionMatch.FormatLabel(area, missingCase?.LastSeenMunicipality);
 
         // email → item; caregiver message wins if they also watch the area
         var byEmail = new Dictionary<string, AlertNotifyItem>(StringComparer.OrdinalIgnoreCase);
@@ -87,9 +88,9 @@ public class AlertService : IAlertService
 
             byEmail[email.Trim()] = new AlertNotifyItem(
                 email.Trim(),
-                TruncateSubject($"Missing person alert — {area}"),
+                TruncateSubject($"Missing person alert — {placeLabel}"),
                 $"{patientName} was reported missing near {location}. " +
-                $"The case is now active in your watched area ({area}). {alertMessage}");
+                $"The case is now active in your watched area ({placeLabel}).");
         }
 
         var caregiverId = missingCase?.Patient?.CaregiverId;

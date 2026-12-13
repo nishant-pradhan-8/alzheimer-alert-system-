@@ -110,6 +110,7 @@ def _ensure_subscribed(email: str) -> tuple[str, str | None]:
     if existing:
         arn = (existing.get("SubscriptionArn") or "").strip()
         if arn and arn != "PendingConfirmation":
+            _ensure_recipient_filter(arn, email)
             return "confirmed", arn
         return "pendingConfirmation", None
 
@@ -120,11 +121,23 @@ def _ensure_subscribed(email: str) -> tuple[str, str | None]:
 def _ensure_recipient_filter(subscription_arn: str, email: str) -> None:
     # SNS blocks Publish(TargetArn=email sub). Publish to the topic with a
     # per-subscription filter so only that address gets the message.
+    # Unfiltered confirmed subs receive every topic publish — lock them down.
     sns.set_subscription_attributes(
         SubscriptionArn=subscription_arn,
         AttributeName="FilterPolicy",
         AttributeValue=json.dumps({"recipient": [email.lower()]}),
     )
+
+
+def _lock_down_all_email_filters() -> None:
+    """Caregivers confirm SNS at signup but may not be in this alert batch.
+    Without a filter they get every volunteer Missing-person publish too."""
+    for sub in _list_email_subscriptions():
+        arn = (sub.get("SubscriptionArn") or "").strip()
+        endpoint = (sub.get("Endpoint") or "").strip()
+        if not endpoint or not arn or arn == "PendingConfirmation":
+            continue
+        _ensure_recipient_filter(arn, endpoint)
 
 
 def _publish_to_email(email: str, subject: str, message: str, subscription_arn: str) -> None:
@@ -186,6 +199,9 @@ def _handle_alerts(event: dict) -> dict:
     pending = 0
 
     try:
+        # Before any publish: filter every confirmed sub (incl. caregivers not in items).
+        _lock_down_all_email_filters()
+
         for raw in raw_items:
             if not isinstance(raw, dict):
                 return _error(400, "Each item must be an object.")
